@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Payout History - MyStore</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="seller-layout">
+        <!-- ========== SIDEBAR ========== -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h2><i class="fas fa-store"></i> MyStore</h2>
+                <p class="seller-name">Welcome, <span id="sellerName">Seller</span></p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="seller-dashboard.html"><i class="fas fa-chart-pie"></i> Overview</a>
+                <a href="add-product.html"><i class="fas fa-plus-circle"></i> Add Product</a>
+                <a href="seller-products.html"><i class="fas fa-box"></i> My Products</a>
+                <a href="seller-orders.html"><i class="fas fa-truck"></i> Orders</a>
+                <a href="payout-history.html" class="active"><i class="fas fa-wallet"></i> Payouts</a>
+                <a href="seller-settings.html"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- ========== MAIN CONTENT ========== -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="page-header">
+                <div>
+                    <h1><i class="fas fa-wallet"></i> Payout History</h1>
+                    <p class="subtitle">Track your earnings, commissions, and withdrawals</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-primary" id="requestPayoutBtn">
+                        <i class="fas fa-hand-holding-usd"></i> Request Payout
+                    </button>
+                </div>
+            </header>
+
+            <!-- ====== EARNINGS SUMMARY ====== -->
+            <section class="earnings-summary">
+                <div class="summary-card total-earned">
+                    <div class="summary-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="summary-details">
+                        <p class="summary-label">Total Earned</p>
+                        <h2 id="totalEarned">$0.00</h2>
+                    </div>
+                </div>
+                <div class="summary-card available-balance">
+                    <div class="summary-icon">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <div class="summary-details">
+                        <p class="summary-label">Available Balance</p>
+                        <h2 id="availableBalance">$0.00</h2>
+                    </div>
+                </div>
+                <div class="summary-card pending-payouts">
+                    <div class="summary-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="summary-details">
+                        <p class="summary-label">Pending Payouts</p>
+                        <h2 id="pendingPayouts">$0.00</h2>
+                    </div>
+                </div>
+                <div class="summary-card total-commission">
+                    <div class="summary-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="summary-details">
+                        <p class="summary-label">Total Commission (8%)</p>
+                        <h2 id="totalCommission">$0.00</h2>
+                    </div>
+                </div>
+            </section><!-- ====== EARNINGS CHART ====== -->
+            <section class="chart-section">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-line"></i> Earnings Overview</h3>
+                    <select id="chartPeriod" class="chart-period">
+                        <option value="7">Last 7 Days</option>
+                        <option value="30" selected>Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="365">Last Year</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="earningsChart"></canvas>
+                </div>
+            </section>
+
+            <!-- ====== FILTERS ====== -->
+            <section class="filters-section">
+                <div class="filter-group">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search by transaction ID..." />
+                    </div>
+                    <div class="filter-options">
+                        <select id="statusFilter">
+                            <option value="all">All Status</option>
+                            <option value="completed">Completed</option>
+                            <option value="pending">Pending</option>
+                            <option value="processing">Processing</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                        <select id="typeFilter">
+                            <option value="all">All Types</option>
+                            <option value="sale">Sales</option>
+                            <option value="commission">Commission</option>
+                            <option value="withdrawal">Withdrawal</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn-secondary" id="exportBtn">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                </div>
+            </section>
+
+            <!-- ====== PAYOUTS TABLE ====== -->
+            <section class="payouts-table-section">
+                <div class="table-container">
+                    <table class="payouts-table">
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Commission (8%)</th>
+                                <th>Net Earnings</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payoutsBody">
+                            <!-- Dynamically loaded -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- No Data -->
+                <div id="noData" class="no-data" style="display:none;">
+                    <i class="fas fa-receipt"></i>
+                    <h3>No Transactions Found</h3>
+                    <p>Start selling to see your earnings here!</p>
+                    <a href="add-product.html" class="btn-primary">
+                        <i class="fas fa-plus-circle"></i> Add Product
+                    </a>
+                </div>
+
+                <!-- Loading -->
+                <div id="loadingData" class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading transactions...</p>
+                </div><!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <button class="page-btn" id="prevPage" disabled>
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span id="pageInfo">Page 1 of 1</span>
+                    <button class="page-btn" id="nextPage" disabled>
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========== REQUEST PAYOUT MODAL ========== -->
+    <div id="payoutModal" class="modal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3><i class="fas fa-hand-holding-usd"></i> Request Payout</h3>
+                <button class="modal-close" id="closePayoutModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="payout-info">
+                    <div class="info-row">
+                        <span>Available Balance:</span>
+                        <strong id="modalBalance">$0.00</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Minimum Withdrawal:</span>
+                        <strong>$10.00</strong>
+                    </div>
+                </div>
+
+                <form id="payoutForm">
+                    <div class="form-group">
+                        <label for="payoutAmount">Amount to Withdraw <span class="required">*</span></label>
+                        <input type="number" id="payoutAmount" name="amount" 
+                               placeholder="0.00" step="0.01" min="10" required />
+                        <small>Minimum withdrawal amount is $10.00</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payoutMethod">Payout Method <span class="required">*</span></label>
+                        <select id="payoutMethod" required>
+                            <option value="">Select Method</option>
+                            <option value="bank">Bank Transfer</option>
+                            <option value="paypal">PayPal</option>
+                            <option value="stripe">Stripe</option>
+                            <option value="venmo">Venmo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="accountDetailsGroup">
+                        <label for="accountDetails">Account Details <span class="required">*</span></label>
+                        <input type="text" id="accountDetails" 
+                               placeholder="e.g., PayPal email or Bank account number" required />
+                        <small>Your payout will be sent to this account</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payoutNote">Note (Optional)</label>
+                        <textarea id="payoutNote" rows="2" placeholder="Add any notes for this payout request..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" id="cancelPayout">Cancel</button>
+                        <button type="submit" class="btn-primary" id="submitPayoutBtn">
+                            <i class="fas fa-spinner fa-spin" id="payoutLoading" style="display:none;"></i>
+                            <span id="payoutText">Request Payout</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TOAST NOTIFICATION ========== -->
+    <div id="toast" class="toast">
+        <span id="toastMessage">Success!</span>
+    </div><script>
+        // =============================================
+        // 1. STATE
+        // =============================================
+        let allTransactions = [];
+        let filteredTransactions = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let earningsChart = null;
+
+        // =============================================
+        // 2. LOAD DATA
+        // =============================================
+        async function loadData() {
+            try {
+                document.getElementById('loadingData').style.display = 'block';
+                document.getElementById('payoutsBody').style.display = 'none';
+                document.getElementById('noData').style.display = 'none';
+
+                const data = await fetchPayoutData();
+
+                allTransactions = data.transactions;
+                filteredTransactions = [...allTransactions];
+                
+                updateSummary(data.summary);
+                updateChart(data.transactions);
+                renderTable();
+                
+                document.getElementById('loadingData').style.display = 'none';
+
+                if (allTransactions.length === 0) {
+                    document.getElementById('noData').style.display = 'block';
+                    document.getElementById('payoutsBody').style.display = 'none';
+                } else {
+                    document.getElementById('payoutsBody').style.display = 'table-row-group';
+                }
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showToast('❌ Failed to load payout data');
+                document.getElementById('loadingData').style.display = 'none';
+            }
+        }
+
+        // =============================================
+        // 3. SIMULATED API
+        // =============================================
+        function fetchPayoutData() {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // Sample transactions
+                    const transactions = [
+                        {
+                            id: 'TXN-2024-001',
+                            type: 'sale',
+                            description: 'Wireless Headphones (Order #ORD-2024-001)',
+                            amount: 49.99,
+                            commission: 4.00,
+                            netEarnings: 45.99,
+                            date: '2024-06-20T14:30:00',
+                            status: 'completed'
+                        },
+                        {
+                            id: 'TXN-2024-002',
+                            type: 'sale',
+                            description: 'Leather Wallet (Order #ORD-2024-002)',
+                            amount: 29.99,
+                            commission: 2.40,
+                            netEarnings: 27.59,
+                            date: '2024-06-19T10:15:00',
+                            status: 'completed'
+                        },
+                        {
+                            id: 'TXN-2024-003',
+                            type: 'sale',
+                            description: 'Smart Watch (Order #ORD-2024-003)',
+                            amount: 199.99,
+                            commission: 16.00,
+                            netEarnings: 183.99,
+                            date: '2024-06-18T09:45:00',
+                            status: 'pending'
+                        },
+                        {
+                            id: 'TXN-2024-004',
+                            type: 'sale',
+                            description: 'Wireless Earbuds (Order #ORD-2024-004)',
+                            amount: 79.99,
+                            commission: 6.40,
+                            netEarnings: 73.59,date: '2024-06-17T16:20:00',
+                            status: 'completed'
+                        },
+                        {
+                            id: 'TXN-2024-005',
+                            type: 'withdrawal',
+                            description: 'Bank Transfer - Payout Request',
+                            amount: -150.00,
+                            commission: 0,
+                            netEarnings: -150.00,
+                            date: '2024-06-15T08:00:00',
+                            status: 'completed'
+                        },
+                        {
+                            id: 'TXN-2024-006',
+                            type: 'sale',
+                            description: 'Fitness Tracker x2 (Order #ORD-2024-005)',
+                            amount: 179.98,
+                            commission: 14.40,
+                            netEarnings: 165.58,
+                            date: '2024-06-16T11:00:00',
+                            status: 'processing'
+                        },
+                        {
+                            id: 'TXN-2024-007',
+                            type: 'withdrawal',
+                            description: 'PayPal Transfer',
+                            amount: -75.00,
+                            commission: 0,
+                            netEarnings: -75.00,
+                            date: '2024-06-10T14:30:00',
+                            status: 'pending'
+                        },
+                        {
+                            id: 'TXN-2024-008',
+                            type: 'sale',
+                            description: 'Bluetooth Speaker (Order #ORD-2024-006)',
+                            amount: 89.99,
+                            commission: 7.20,
+                            netEarnings: 82.79,
+                            date: '2024-06-14T12:00:00',
+                            status: 'completed'
+                        },
+                        {
+                            id: 'TXN-2024-009',
+                            type: 'sale',
+                            description: 'Phone Case x3 (Order #ORD-2024-007)',
+                            amount: 59.97,
+                            commission: 4.80,
+                            netEarnings: 55.17,
+                            date: '2024-06-12T09:30:00',
+                            status: 'completed'
+                        },
+                        {
+                            id: 'TXN-2024-010',
+                            type: 'commission',
+                            description: 'Platform Commission (8%) - June 2024',
+                            amount: -35.20,
+                            commission: 0,
+                            netEarnings: -35.20,
+                            date: '2024-06-01T00:00:00',
+                            status: 'completed'
+                        }
+                    ];
+
+                    // Calculate summary
+                    const summary = {
+                        totalEarned: 0,
+                        availableBalance: 0,
+                        pendingPayouts: 0,
+                        totalCommission: 0
+                    };
+
+                    transactions.forEach(t => {
+                        if (t.type === 'sale' && t.status === 'completed') {
+                            summary.totalEarned += t.netEarnings;
+                            summary.totalCommission += t.commission;
+                        }
+                        if (t.type === 'sale' && t.status === 'pending') {
+                            summary.pendingPayouts += t.netEarnings;
+                        }
+                        if (t.type === 'withdrawal' && t.status === 'completed') {
+                            summary.totalEarned += t.netEarnings; // negative
+                        }
+                    });
+
+                    summary.availableBalance = summary.totalEarned - summary.totalCommission;
+
+                    resolve({ transactions, summary });
+                }, 800);
+            });
+        }// =============================================
+        // 4. UPDATE SUMMARY
+        // =============================================
+        function updateSummary(summary) {
+            document.getElementById('totalEarned').textContent = $${summary.totalEarned.toFixed(2)};
+            document.getElementById('availableBalance').textContent = $${summary.availableBalance.toFixed(2)};
+            document.getElementById('pendingPayouts').textContent = $${summary.pendingPayouts.toFixed(2)};
+            document.getElementById('totalCommission').textContent = $${summary.totalCommission.toFixed(2)};
+            
+            // Update modal balance
+            document.getElementById('modalBalance').textContent = $${summary.availableBalance.toFixed(2)};
+        }
+
+        // =============================================
+        // 5. UPDATE CHART
+        // =============================================
+        function updateChart(transactions) {
+            const ctx = document.getElementById('earningsChart').getContext('2d');
+            
+            // Group by date
+            const earningsByDate = {};
+            const period = parseInt(document.getElementById('chartPeriod').value);
+            const now = new Date();
+            const cutoff = new Date(now);
+            cutoff.setDate(cutoff.getDate() - period);
+
+            transactions.forEach(t => {
+                const date = new Date(t.date);
+                if (date >= cutoff && t.type === 'sale' && t.status === 'completed') {
+                    const key = date.toISOString().split('T')[0];
+                    earningsByDate[key] = (earningsByDate[key] || 0) + t.netEarnings;
+                }
+            });
+
+            // Sort dates
+            const sortedDates = Object.keys(earningsByDate).sort();
+            const data = sortedDates.map(d => earningsByDate[d]);
+
+            if (earningsChart) {
+                earningsChart.destroy();
+            }
+
+            earningsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sortedDates.map(d => {
+                        const date = new Date(d);
+                        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    }),
+                    datasets: [{
+                        label: 'Daily Earnings',
+                        data: data,
+                        borderColor: '#4F46E5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#4F46E5',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return $${context.parsed.y.toFixed(2)};
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toFixed(2);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =============================================
+        // 6. RENDER TABLE
+        // =============================================
+        function renderTable() {
+            const tbody = document.getElementById('payoutsBody');
+            tbody.innerHTML = '';// Apply filters
+            applyFilters();
+
+            // Pagination
+            const totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageItems = filteredTransactions.slice(start, end);
+
+            if (pageItems.length === 0) {
+                document.getElementById('noData').style.display = 'block';
+                document.getElementById('payoutsBody').style.display = 'none';
+                updatePagination(totalPages);
+                return;
+            }
+
+            document.getElementById('noData').style.display = 'none';
+            document.getElementById('payoutsBody').style.display = 'table-row-group';
+
+            pageItems.forEach(t => {
+                const tr = document.createElement('tr');
+                const isNegative = t.amount < 0;
+                
+                tr.innerHTML = 
+                    <td><span class="txn-id">#${t.id}</span></td>
+                    <td>${getTypeBadge(t.type)}</td>
+                    <td class="description-cell">${t.description}</td>
+                    <td class="amount-cell ${isNegative ? 'negative' : 'positive'}">
+                        ${isNegative ? '-' : ''}$${Math.abs(t.amount).toFixed(2)}
+                    </td>
+                    <td class="commission-cell">$${t.commission.toFixed(2)}</td>
+                    <td class="net-cell ${isNegative ? 'negative' : 'positive'}">
+                        ${isNegative ? '-' : ''}$${Math.abs(t.netEarnings).toFixed(2)}
+                    </td>
+                    <td>${formatDate(t.date)}</td>
+                    <td>${getStatusBadge(t.status)}</td>
+                ;
+                tbody.appendChild(tr);
+            });
+
+            updatePagination(totalPages);
+        }
+
+        // =============================================
+        // 7. BADGES
+        // =============================================
+        function getTypeBadge(type) {
+            const classes = {
+                'sale': 'type-sale',
+                'commission': 'type-commission',
+                'withdrawal': 'type-withdrawal'
+            };
+            const icons = {
+                'sale': '<i class="fas fa-shopping-bag"></i>',
+                'commission': '<i class="fas fa-percentage"></i>',
+                'withdrawal': '<i class="fas fa-hand-holding-usd"></i>'
+            };
+            return <span class="type-badge ${classes[type] || 'type-sale'}">
+                ${icons[type] || ''} ${type.charAt(0).toUpperCase() + type.slice(1)}
+            </span>;
+        }
+
+        function getStatusBadge(status) {
+            const classes = {
+                'completed': 'status-completed',
+                'pending': 'status-pending',
+                'processing': 'status-processing',
+                'failed': 'status-failed'
+            };
+            const icons = {
+                'completed': '<i class="fas fa-check-circle"></i>',
+                'pending': '<i class="fas fa-clock"></i>',
+                'processing': '<i class="fas fa-spinner"></i>',
+                'failed': '<i class="fas fa-times-circle"></i>'
+            };
+            return <span class="status-badge ${classes[status] || 'status-pending'}">
+                ${icons[status] || ''} ${status.charAt(0).toUpperCase() + status.slice(1)}
+            </span>;
+        }
+
+        // =============================================
+        // 8. DATE FORMAT
+        // =============================================
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }// =============================================
+        // 9. FILTERS
+        // =============================================
+        function applyFilters() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            filteredTransactions = allTransactions.filter(t => {
+                // Status filter
+                if (statusFilter !== 'all' && t.status !== statusFilter) {
+                    return false;
+                }
+
+                // Type filter
+                if (typeFilter !== 'all' && t.type !== typeFilter) {
+                    return false;
+                }
+
+                // Search filter
+                if (searchTerm) {
+                    const searchable = ${t.id} ${t.description}.toLowerCase();
+                    if (!searchable.includes(searchTerm)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            currentPage = 1;
+        }
+
+        // =============================================
+        // 10. PAGINATION
+        // =============================================
+        function updatePagination(totalPages) {
+            document.getElementById('pageInfo').textContent = Page ${currentPage} of ${totalPages || 1};
+            document.getElementById('prevPage').disabled = currentPage <= 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+        }
+
+        document.getElementById('prevPage').addEventListener('click', function() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+            }
+        });
+
+        document.getElementById('nextPage').addEventListener('click', function() {
+            const totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTable();
+            }
+        });
+
+        // =============================================
+        // 11. FILTER EVENT LISTENERS
+        // =============================================
+        document.getElementById('statusFilter').addEventListener('change', renderTable);
+        document.getElementById('typeFilter').addEventListener('change', renderTable);
+        document.getElementById('chartPeriod').addEventListener('change', function() {
+            updateChart(allTransactions);
+        });
+
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(renderTable, 300);
+        });
+
+        // =============================================
+        // 12. REQUEST PAYOUT MODAL
+        // =============================================
+        const payoutModal = document.getElementById('payoutModal');
+        const closePayoutModal = document.getElementById('closePayoutModal');
+        const cancelPayout = document.getElementById('cancelPayout');
+        const requestPayoutBtn = document.getElementById('requestPayoutBtn');
+        const payoutForm = document.getElementById('payoutForm');
+
+        function openPayoutModal() {
+            // Check if balance meets minimum
+            const balanceText = document.getElementById('availableBalance').textContent;
+            const balance = parseFloat(balanceText.replace('$', ''));
+            
+            if (balance < 10) {
+                showToast('❌ Minimum withdrawal amount is $10.00');
+                return;
+            }
+
+            payoutModal.style.display = 'block';
+            document.getElementById('payoutAmount').value = '';
+            document.getElementById('payoutMethod').value = '';
+            document.getElementById('accountDetails').value = '';
+            document.getElementById('payoutNote').value = '';
+        }function closePayoutModalFunc() {
+            payoutModal.style.display = 'none';
+        }
+
+        requestPayoutBtn.addEventListener('click', openPayoutModal);
+        closePayoutModal.addEventListener('click', closePayoutModalFunc);
+        cancelPayout.addEventListener('click', closePayoutModalFunc);
+        window.addEventListener('click', (e) => {
+            if (e.target === payoutModal) closePayoutModalFunc();
+        });
+
+        payoutForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const amount = parseFloat(document.getElementById('payoutAmount').value);
+            const method = document.getElementById('payoutMethod').value;
+            const accountDetails = document.getElementById('accountDetails').value.trim();
+            const note = document.getElementById('payoutNote').value.trim();
+
+            // Validate
+            if (!amount || amount < 10) {
+                showToast('❌ Please enter a valid amount (minimum $10)');
+                return;
+            }
+
+            if (!method) {
+                showToast('❌ Please select a payout method');
+                return;
+            }
+
+            if (!accountDetails) {
+                showToast('❌ Please enter account details');
+                return;
+            }
+
+            // Check available balance
+            const balanceText = document.getElementById('availableBalance').textContent;
+            const balance = parseFloat(balanceText.replace('$', ''));
+            if (amount > balance) {
+                showToast('❌ Insufficient balance');
+                return;
+            }
+
+            try {
+                const submitBtn = document.getElementById('submitPayoutBtn');
+                const loading = document.getElementById('payoutLoading');
+                const text = document.getElementById('payoutText');
+
+                submitBtn.disabled = true;
+                loading.style.display = 'inline-block';
+                text.textContent = 'Processing...';
+
+                // Simulate API call
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                // Create new transaction
+                const newTransaction = {
+                    id: TXN-${Date.now()},
+                    type: 'withdrawal',
+                    description: ${method} - Payout Request ${note ? (${note}) : ''},
+                    amount: -amount,
+                    commission: 0,
+                    netEarnings: -amount,
+                    date: new Date().toISOString(),
+                    status: 'pending'
+                };
+
+                allTransactions.unshift(newTransaction);
+                filteredTransactions = [...allTransactions];
+                
+                // Update summary
+                const summary = calculateSummary(allTransactions);
+                updateSummary(summary);
+                
+                renderTable();
+                updateChart(allTransactions);
+
+                showToast('✅ Payout request submitted successfully!');
+                closePayoutModalFunc();
+
+            } catch (error) {
+                showToast('❌ Failed to process payout request');
+            } finally {
+                const submitBtn = document.getElementById('submitPayoutBtn');
+                const loading = document.getElementById('payoutLoading');
+                const text = document.getElementById('payoutText');
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+                text.textContent = 'Request Payout';
+            }
+        });
+
+        // =============================================
+        // 13. CALCULATE SUMMARY
+        // =============================================
+        function calculateSummary(transactions) {
+            const summary = {
+                totalEarned: 0,
+                availableBalance: 0,
+                pendingPayouts: 0,
+                totalCommission: 0
+            };transactions.forEach(t => {
+                if (t.type === 'sale' && t.status === 'completed') {
+                    summary.totalEarned += t.netEarnings;
+                    summary.totalCommission += t.commission;
+                }
+                if (t.type === 'sale' && t.status === 'pending') {
+                    summary.pendingPayouts += t.netEarnings;
+                }
+                if (t.type === 'withdrawal' && t.status === 'completed') {
+                    summary.totalEarned += t.netEarnings; // negative
+                }
+            });
+
+            summary.availableBalance = summary.totalEarned - summary.totalCommission;
+            return summary;
+        }
+
+        // =============================================
+        // 14. EXPORT CSV
+        // =============================================
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            if (filteredTransactions.length === 0) {
+                showToast('❌ No transactions to export');
+                return;
+            }
+
+            const headers = ['Transaction ID', 'Type', 'Description', 'Amount', 'Commission (8%)', 'Net Earnings', 'Date', 'Status'];
+            const rows = filteredTransactions.map(t => [
+                t.id,
+                t.type,
+                t.description,
+                t.amount.toFixed(2),
+                t.commission.toFixed(2),
+                t.netEarnings.toFixed(2),
+                new Date(t.date).toLocaleString(),
+                t.status
+            ]);
+
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = payouts_${new Date().toISOString().split('T')[0]}.csv;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showToast('✅ Payouts exported successfully!');
+        });
+
+        // =============================================
+        // 15. TOAST NOTIFICATION
+        // =============================================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // =============================================
+        // 16. LOAD SELLER NAME & INIT
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const seller = JSON.parse(localStorage.getItem('seller') || 'null');
+            if (!seller) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('sellerName').textContent = seller.name || 'Seller';
+            loadData();
+        });
+
+        // =============================================
+        // 17. LOGOUT
+        // =============================================
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+    </script>
+
+    <!-- ========== CSS STYLES ========== -->
+    <style>
+        /* ===== RESET & BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #F3F4F6; }/* ===== SIDEBAR ===== */
+        .seller-layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: #1E293B;
+            color: #fff;
+            padding: 20px 0;
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        .sidebar-brand { padding: 0 24px 30px 24px; border-bottom: 1px solid #334155; }
+        .sidebar-brand h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand h2 i { color: #818CF8; }
+        .seller-name { font-size: 14px; color: #94A3B8; margin-top: 5px; }
+        .sidebar-nav { padding: 20px 12px; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+        .sidebar-nav a:hover { background: #334155; color: #fff; }
+        .sidebar-nav a.active { background: #4F46E5; color: #fff; }
+        .sidebar-nav a i { width: 20px; text-align: center; }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px 40px;
+            width: 100%;
+            min-height: 100vh;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+        .page-header h1 { font-size: 28px; color: #1E293B; }
+        .subtitle { color: #6B7280; font-size: 14px; margin-top: 4px; }
+
+        /* ===== EARNINGS SUMMARY ===== */
+        .earnings-summary {

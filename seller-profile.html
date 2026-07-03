@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Profile - MyStore</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+
+  <!-- Sidebar -->
+  <div class="flex min-h-screen">
+    <div class="w-64 bg-gray-900 text-white flex flex-col">
+      <div class="p-6 border-b border-gray-800">
+        <h1 class="text-2xl font-bold">MyStore</h1>
+        <p class="text-gray-400 text-sm mt-1">Seller Dashboard</p>
+      </div>
+      
+      <nav class="flex-1 p-4 space-y-1">
+        <a href="seller-product.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+          <i class="fa-solid fa-box"></i> Products
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+          <i class="fa-solid fa-chart-bar"></i> Overview
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+          <i class="fa-solid fa-shopping-cart"></i> Orders
+        </a>
+        <a href="seller-setting.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+          <i class="fa-solid fa-cog"></i> Settings
+        </a>
+        <a href="seller-profile.html" class="flex items-center gap-3 px-4 py-3 bg-blue-600 rounded-lg">
+          <i class="fa-solid fa-user"></i> Profile
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-gray-800 mt-auto">
+        <a href="logout.html" class="flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-gray-800 rounded-lg">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-8">
+      <h1 class="text-3xl font-semibold mb-8">Seller Profile</h1>
+
+      <div class="max-w-3xl">
+        <div class="bg-white rounded-3xl shadow p-10">
+          <!-- Profile Header -->
+          <div class="flex flex-col md:flex-row items-center gap-8 mb-10">
+            <div class="w-32 h-32 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl flex items-center justify-center text-6xl text-white">
+              🛒
+            </div>
+            <div>
+              <h2 class="text-3xl font-bold">TechGadgets Store</h2>
+              <p class="text-gray-500 mt-1">Seller since 2024 • Lagos, Nigeria</p>
+              <div class="flex items-center gap-2 mt-3">
+                <span class="bg-green-100 text-green-700 text-sm px-4 py-1 rounded-2xl">Verified Seller</span>
+                <span class="text-yellow-500">★★★★☆</span>
+                <span class="text-gray-500">(128 reviews)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Store Information -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <label class="block text-sm font-medium mb-2">Store Name</label>
+              <input type="text" value="TechGadgets Store" 
+                     class="w-full border border-gray-300 rounded-2xl px-5 py-3 focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">Business Email</label>
+              <input type="email" value="contact@techgadgets.com" 
+                     class="w-full border border-gray-300 rounded-2xl px-5 py-3 focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">Phone Number</label>
+              <input type="tel" value="+234 801 234 5678" 
+                     class="w-full border border-gray-300 rounded-2xl px-5 py-3 focus:outline-none focus:border-blue-500"></div>
+            <div>
+              <label class="block text-sm font-medium mb-2">Location</label>
+              <input type="text" value="Lagos, Nigeria" 
+                     class="w-full border border-gray-300 rounded-2xl px-5 py-3 focus:outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <!-- Bio -->
+          <div class="mt-8">
+            <label class="block text-sm font-medium mb-2">Store Bio / Description</label>
+            <textarea class="w-full border border-gray-300 rounded-3xl px-5 py-4 h-32 focus:outline-none focus:border-blue-500">Premium electronics and gadgets at unbeatable prices. Fast delivery across Nigeria.</textarea>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex gap-4 mt-12">
+            <button onclick="saveProfile()" 
+                    class="flex-1 bg-blue-600 text-white py-4 rounded-2xl font-semibold hover:bg-blue-700 transition">
+              Save Changes
+            </button>
+            <button onclick="window.location.href='seller-setting.html'" 
+                    class="flex-1 border border-gray-300 py-4 rounded-2xl font-medium hover:bg-gray-50 transition">
+              Go to Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function saveProfile() {
+      alert("✅ Seller profile updated successfully!");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Settings - MyStore</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+
+  <!-- Top Navigation -->
+  <nav class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-blue-600">MyStore</h1>
+      <div class="flex items-center gap-8">
+        <a href="search-result.html" class="text-gray-700 hover:text-blue-600">Shop</a>
+        <a href="categories.html" class="text-gray-700 hover:text-blue-600">Categories</a>
+        <a href="#" class="text-gray-700 hover:text-blue-600">Orders</a>
+        <a href="account-setting.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-medium">JD</div>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-4xl mx-auto px-6 py-12">
+    <h1 class="text-3xl font-semibold mb-10">Account Settings</h1>
+
+    <div class="bg-white rounded-3xl shadow p-10">
+      <div class="flex flex-col md:flex-row gap-10">
+        <!-- Sidebar Tabs -->
+        <div class="w-64 space-y-2">
+          <button onclick="switchTab(0)" class="tab-btn w-full text-left px-5 py-4 rounded-2xl bg-blue-50 text-blue-600 font-medium flex items-center gap-3">
+            <i class="fa-solid fa-user"></i> Profile
+          </button>
+          <button onclick="switchTab(1)" class="tab-btn w-full text-left px-5 py-4 rounded-2xl hover:bg-gray-100 flex items-center gap-3">
+            <i class="fa-solid fa-shield-alt"></i> Security
+          </button>
+          <button onclick="switchTab(2)" class="tab-btn w-full text-left px-5 py-4 rounded-2xl hover:bg-gray-100 flex items-center gap-3">
+            <i class="fa-solid fa-bell"></i> Notifications
+          </button>
+          <button onclick="switchTab(3)" class="tab-btn w-full text-left px-5 py-4 rounded-2xl hover:bg-gray-100 flex items-center gap-3">
+            <i class="fa-solid fa-credit-card"></i> Payment Methods
+          </button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="flex-1" id="tabContent">
+          <!-- Profile Tab -->
+          <div class="tab-panel">
+            <h2 class="text-2xl font-semibold mb-8">Personal Information</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium mb-2">Full Name</label>
+                <input type="text" value="John Doe" class="w-full border border-gray-300 rounded-2xl px-5 py-3 focus:outline-none focus:border-blue-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Email Address</label>
+                <input type="email" value="john.doe@email.com" class="w-full border border-gray-300 rounded-2xl px-5 py-3 focus:outline-none focus:border-blue-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Phone Number</label>
+                <input type="tel" value="+234 801 234 5678" class="w-full border border-gray-300 rounded-2xl px-5 py-3 focus:outline-none focus:border-blue-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Date of Birth</label>
+                <input type="date" class="w-full border border-gray-300 rounded-2xl px-5 py-3 focus:outline-none focus:border-blue-500">
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <label class="block text-sm font-medium mb-2">Delivery Address</label>
+              <textarea class="w-full border border-gray-300 rounded-3xl px-5 py-4 h-28 focus:outline-none focus:border-blue-500">123 Example Street, Ikeja, Lagos, Nigeria</textarea>
+            </div>
+          </div>
+        </div>
+      </div><!-- Save Button -->
+      <div class="mt-12 flex justify-end">
+        <button onclick="saveAccount()" 
+                class="bg-blue-600 text-white px-12 py-4 rounded-2xl font-semibold hover:bg-blue-700 transition">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabIndex) {
+      document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        btn.classList.toggle('bg-blue-50', i === tabIndex);
+        btn.classList.toggle('text-blue-600', i === tabIndex);
+      });
+      // In a full version you would switch between different panels
+      alert("✅ Tab switched! (Full multi-tab functionality can be expanded further)");
+    }
+
+    function saveAccount() {
+      alert("✅ Account settings saved successfully!");
+    }
+  </script>
+</body>
+</html>

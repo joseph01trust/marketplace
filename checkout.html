@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout - MarketLink</title>
+    <!-- Paystack JS -->
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { background: #f5f7fb; }
+        .navbar { background: #00b4d8; color: white; padding: 15px 24px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar .logo { font-size: 22px; font-weight: 700; }
+        .navbar a { color: white; text-decoration: none; font-weight: 500; margin-left: 20px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; }
+        .card { background: white; border-radius: 14px; padding: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+        h2 { font-size: 20px; font-weight: 700; margin-bottom: 22px; color: #1a1a2e; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-weight: 600; font-size: 13px; color: #444; margin-bottom: 6px; }
+        .form-group input { width: 100%; padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; outline: none; transition: 0.2s; }
+        .form-group input:focus { border-color: #00b4d8; }
+        /* Payment Methods */
+        .payment-methods { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        .payment-option { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 12px; cursor: pointer; transition: 0.2s; }
+        .payment-option:hover { border-color: #00b4d8; background: #f0fbff; }
+        .payment-option.selected { border-color: #00b4d8; background: #e8f7fc; }
+        .payment-option input[type="radio"] { accent-color: #00b4d8; width: 18px; height: 18px; }
+        .payment-option .opt-icon { font-size: 26px; }
+        .payment-option .opt-info h4 { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+        .payment-option .opt-info p { font-size: 12px; color: #888; margin-top: 2px; }
+        .paystack-badge { background: #00b4d8; color: white; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-left: 8px; }
+        /* Order summary */
+        .order-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        .order-item:last-child { border-bottom: none; }
+        .order-item .item-name { color: #333; flex: 1; }
+        .order-item .item-price { font-weight: 600; color: #1a1a2e; }
+        .summary-line { display: flex; justify-content: space-between; padding: 8px 0; font-size: 15px; color: #555; }
+        .summary-line.commission { color: #e67e22; }
+        .summary-line.total { font-size: 20px; font-weight: 700; color: #1a1a2e; border-top: 2px solid #eee; margin-top: 8px; padding-top: 14px; }
+        .summary-line.total span:last-child { color: #00b4d8; }
+        /* Pay button */
+        .pay-btn { width: 100%; padding: 16px; font-size: 17px; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; margin-top: 20px; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .pay-btn.paystack { background: #00b4d8; color: white; }
+        .pay-btn.paystack:hover { background: #0077b6; }
+        .pay-btn.cod { background: #2ecc71; color: white; }
+        .pay-btn.cod:hover { background: #27ae60; }
+        .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .secure-note { text-align: center; font-size: 12px; color: #aaa; margin-top: 12px; }
+        /* Toast */
+        .toast { position: fixed; bottom: 30px; right: 30px; background: #1a1a2e; color: white; padding: 14px 24px; border-radius: 12px; opacity: 0; transition: 0.3s; z-index: 999; font-weight: 600; }
+        .toast.show { opacity: 1; }
+        .toast.error { background: #ef233c; }
+        .toast.success { background: #2ecc71; }
+        @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <div class="logo">MarketLink</div>
+    <div>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="cart.html">← Back to Cart</a>
+    </div>
+</div>
+
+<div class="container">
+    <!-- LEFT: Shipping + Payment -->
+    <div class="card">
+        <h2>🚚 Shipping Details</h2>
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="fullName" placeholder="John Doe" required />
+        </div>
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="john@example.com" required />
+        </div>
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="phone" placeholder="08012345678" required />
+        </div>
+        <div class="form-group">
+            <label>Delivery Address</label>
+            <input type="text" id="address" placeholder="Street, City, State" required />
+        </div>
+
+        <h2 style="margin-top:28px;">💳 Payment Method</h2>
+        <div class="payment-methods">
+            <label class="payment-option selected" id="opt-paystack">
+                <input type="radio" name="payment" value="paystack" checked onchange="selectPayment('paystack')" />
+                <span class="opt-icon">💳</span>
+                <div class="opt-info">
+                    <h4>Card / Bank Transfer / USSD <span class="paystack-badge">Paystack</span></h4>
+                    <p>Pay securely with card, bank transfer, USSD or mobile money</p>
+                </div>
+            </label>
+            <label class="payment-option" id="opt-cod">
+                <input type="radio" name="payment" value="cod" onchange="selectPayment('cod')" />
+                <span class="opt-icon">🏠</span>
+                <div class="opt-info">
+                    <h4>Pay on Delivery</h4>
+                    <p>Pay with cash when your order arrives</p>
+                </div>
+            </label>
+        </div>
+
+        <button class="pay-btn paystack" id="payBtn" onclick="handlePayment()">
+            <span>🔒</span> <span id="payBtnText">Pay with Paystack</span>
+        </button>
+        <p class="secure-note">🔐 Secured by Paystack • 256-bit SSL encryption</p>
+    </div>
+
+    <!-- RIGHT: Order Summary -->
+    <div class="card">
+        <h2>🛒 Order Summary</h2>
+        <div id="orderItemsList"></div>
+        <div style="margin-top:16px;">
+            <div class="summary-line"><span>Subtotal</span><span id="summarySubtotal">₦0</span></div>
+            <div class="summary-line commission"><span>MarketLink Commission (8%)</span><span id="summaryCommission">₦0</span></div>
+            <div class="summary-line total"><span>Total</span><span id="summaryTotal">₦0</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+    const API_BASE = 'https://marketlink-backend-production.up.railway.app/api';
+    // Replace with your Paystack PUBLIC key from dashboard.paystack.com
+    const PAYSTACK_PUBLIC_KEY = 'pk_live_90046fc99182de963ff5406b045a79a6a0e13328';
+
+    let cart = [];
+    let subtotal = 0;
+    let commission = 0;
+    let total = 0;
+    let selectedPayment = 'paystack';
+
+    function getToken() { return localStorage.getItem('token'); }
+    function getUser() { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } }
+
+    function showToast(msg, type) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast ' + (type || '') + ' show';
+        clearTimeout(t._t);
+        t._t = setTimeout(() => t.className = 'toast', 4000);
+    }
+
+    function selectPayment(method) {
+        selectedPayment = method;
+        document.getElementById('opt-paystack').classList.toggle('selected', method === 'paystack');
+        document.getElementById('opt-cod').classList.toggle('selected', method === 'cod');
+        const btn = document.getElementById('payBtn');
+        const btnText = document.getElementById('payBtnText');
+        if (method === 'paystack') {
+            btn.className = 'pay-btn paystack';
+            btnText.textContent = 'Pay ₦' + total.toLocaleString() + ' with Paystack';
+        } else {
+            btn.className = 'pay-btn cod';
+            btnText.textContent = 'Place Order (Pay on Delivery)';
+        }
+    }
+
+    function renderSummary() {
+        cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        if (cart.length === 0) {
+            window.location.href = 'cart.html';
+            return;
+        }
+
+        subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        commission = Math.round(subtotal * 0.08);
+        total = subtotal + commission;
+
+        const list = document.getElementById('orderItemsList');
+        list.innerHTML = cart.map(item =>
+            '<div class="order-item">' +
+            '<span class="item-name">' + item.name + ' × ' + item.qty + '</span>' +
+            '<span class="item-price">₦' + (item.price * item.qty).toLocaleString() + '</span>' +
+            '</div>'
+        ).join('');
+
+        document.getElementById('summarySubtotal').textContent = '₦' + subtotal.toLocaleString();
+        document.getElementById('summaryCommission').textContent = '₦' + commission.toLocaleString();
+        document.getElementById('summaryTotal').textContent = '₦' + total.toLocaleString();
+
+        // Pre-fill user info
+        const user = getUser();
+        if (user) {
+            document.getElementById('fullName').value = user.name || '';
+            document.getElementById('email').value = user.email || '';
+        }
+
+        // Update pay button text
+        document.getElementById('payBtnText').textContent = 'Pay ₦' + total.toLocaleString() + ' with Paystack';
+    }
+
+    function validateForm() {
+        const name = document.getElementById('fullName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const address = document.getElementById('address').value.trim();
+        if (!name || !email || !phone || !address) {
+            showToast('Please fill in all shipping details', 'error');
+            return false;
+        }
+        if (!email.includes('@')) {
+            showToast('Please enter a valid email address', 'error');
+            return false;
+        }
+        return true;
+    }
+
+    async function handlePayment() {
+        if (!getToken()) {
+            showToast('Please login first', 'error');
+            setTimeout(() => window.location.href = 'login.html', 1500);
+            return;
+        }
+        if (!validateForm()) return;
+
+        if (selectedPayment === 'paystack') {
+            payWithPaystack();
+        } else {
+            payOnDelivery();
+        }
+    }
+
+    function payWithPaystack() {
+        const email = document.getElementById('email').value.trim();
+        const name = document.getElementById('fullName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        const handler = PaystackPop.setup({
+            key: PAYSTACK_PUBLIC_KEY,
+            email: email,
+            amount: total * 100, // Paystack uses kobo
+            currency: 'NGN',
+            ref: 'ML_' + Date.now() + '_' + Math.floor(Math.random() * 1000000),
+            metadata: {
+                custom_fields: [
+                    { display_name: 'Customer Name', variable_name: 'customer_name', value: name },
+                    { display_name: 'Phone', variable_name: 'phone', value: phone }
+                ]
+            },
+            callback: async function(response) {
+                // Payment successful on Paystack side — now verify on backend
+                await verifyAndSaveOrder(response.reference);
+            },
+            onClose: function() {
+                showToast('Payment cancelled. You can try again.', 'error');
+            }
+        });
+        handler.openIframe();
+    }
+
+    async function verifyAndSaveOrder(reference) {
+        const btn = document.getElementById('payBtn');
+        btn.disabled = true;
+        document.getElementById('payBtnText').textContent = 'Verifying payment...';
+
+        try {
+            const res = await fetch(API_BASE + '/orders/verify-payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                body: JSON.stringify({
+                    reference,
+                    items: cart.map(item => ({
+                        productId: item.productId,
+                        name: item.name,
+                        price: item.price,
+                        qty: item.qty
+                    })),
+                    address: document.getElementById('address').value.trim()
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Verification failed');
+
+            localStorage.removeItem('cart');
+            showToast('✅ Payment confirmed! Order placed.', 'success');
+            setTimeout(() => window.location.href = 'thank-you.html', 1500);
+        } catch (err) {
+            showToast('❌ ' + err.message, 'error');
+            btn.disabled = false;
+            document.getElementById('payBtnText').textContent = 'Pay ₦' + total.toLocaleString() + ' with Paystack';
+        }
+    }
+
+    async function payOnDelivery() {
+        const btn = document.getElementById('payBtn');
+        btn.disabled = true;
+        document.getElementById('payBtnText').textContent = 'Placing order...';
+
+        try {
+            const res = await fetch(API_BASE + '/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                body: JSON.stringify({
+                    items: cart.map(item => ({
+                        productId: item.productId,
+                        name: item.name,
+                        price: item.price,
+                        qty: item.qty
+                    })),
+                    total,
+                    address: document.getElementById('address').value.trim()
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Order failed');
+
+            localStorage.removeItem('cart');
+            showToast('✅ Order placed! Pay on delivery.', 'success');
+            setTimeout(() => window.location.href = 'thank-you.html', 1500);
+        } catch (err) {
+            showToast('❌ ' + err.message, 'error');
+            btn.disabled = false;
+            document.getElementById('payBtnText').textContent = 'Place Order (Pay on Delivery)';
+        }
+    }
+
+    // Redirect cart checkout button to checkout page
+    renderSummary();
+</script>
+</body>
+</html>

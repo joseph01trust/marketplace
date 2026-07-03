@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Order Details - MyStore</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+    <!-- ========== NAVIGATION ========== -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <i class="fas fa-store"></i> MyStore
+            </a>
+            <div class="nav-links">
+                <a href="marketplace.html"><i class="fas fa-search"></i> Browse</a>
+                <a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart (<span id="cartCount">0</span>)</a>
+                <div class="nav-user">
+                    <span id="userName">Guest</span>
+                    <div class="dropdown">
+                        <button class="dropdown-btn"><i class="fas fa-user-circle"></i></button>
+                        <div class="dropdown-content" id="userDropdown">
+                            <a href="customer-dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                            <a href="order-history.html"><i class="fas fa-box"></i> My Orders</a>
+                            <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist</a>
+                            <a href="profile.html"><i class="fas fa-user-edit"></i> Profile</a>
+                            <hr />
+                            <a href="#" id="logoutNav"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="order-detail-container">
+        <!-- Back Button -->
+        <div class="back-nav">
+            <a href="#" id="backButton" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+        </div>
+
+        <!-- Order Header -->
+        <div class="order-header">
+            <div>
+                <h1>Order #<span id="orderId">0000</span></h1>
+                <p class="order-date">Placed on: <span id="orderDate">-</span></p>
+            </div>
+            <div class="order-status-badge">
+                <span id="orderStatusBadge" class="status-badge status-pending">
+                    <i class="fas fa-clock"></i> Pending
+                </span>
+            </div>
+        </div>
+
+        <!-- Order Progress -->
+        <div class="order-progress">
+            <div class="progress-steps">
+                <div class="step completed" data-step="1">
+                    <div class="step-icon"><i class="fas fa-check"></i></div>
+                    <span>Order Placed</span>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-icon"><i class="fas fa-box"></i></div>
+                    <span>Processing</span>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-icon"><i class="fas fa-truck"></i></div>
+                    <span>Shipped</span>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+                    <span>Delivered</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Details Grid -->
+        <div class="order-grid">
+            <!-- LEFT COLUMN: Order Items -->
+            <div class="order-items-section">
+                <h2><i class="fas fa-shopping-bag"></i> Order Items</h2>
+                <div class="order-items-list" id="orderItems"><!-- Dynamically loaded -->
+                </div>
+                
+                <!-- Seller Info (if user is customer) -->
+                <div class="seller-info-card" id="sellerInfoCard">
+                    <h3><i class="fas fa-store"></i> Sold by</h3>
+                    <div class="seller-detail">
+                        <p class="seller-name-display" id="sellerNameDisplay">-</p>
+                        <a href="#" id="sellerContactBtn" class="btn-contact-seller">
+                            <i class="fas fa-envelope"></i> Contact Seller
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Order Notes -->
+                <div class="order-notes">
+                    <h3><i class="fas fa-sticky-note"></i> Order Notes</h3>
+                    <p id="orderNotes">No special instructions</p>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Order Summary -->
+            <div class="order-summary-section">
+                <!-- Order Summary Card -->
+                <div class="summary-card">
+                    <h3>Order Summary</h3>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span id="shippingCost">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax</span>
+                        <span id="tax">$0.00</span>
+                    </div>
+                    <div class="summary-row highlight">
+                        <span>Total</span>
+                        <span id="totalAmount">$0.00</span>
+                    </div>
+                    <div class="summary-row commission-row">
+                        <span>Platform Commission (8%)</span>
+                        <span id="commissionAmount">$0.00</span>
+                    </div>
+                </div>
+
+                <!-- Shipping Info Card -->
+                <div class="shipping-card">
+                    <h3><i class="fas fa-truck"></i> Shipping Details</h3>
+                    <div class="shipping-info">
+                        <p><strong>Name:</strong> <span id="shippingName">-</span></p>
+                        <p><strong>Address:</strong> <span id="shippingAddress">-</span></p>
+                        <p><strong>City:</strong> <span id="shippingCity">-</span></p>
+                        <p><strong>State:</strong> <span id="shippingState">-</span></p>
+                        <p><strong>ZIP Code:</strong> <span id="shippingZip">-</span></p>
+                        <p><strong>Country:</strong> <span id="shippingCountry">-</span></p>
+                        <p><strong>Phone:</strong> <span id="shippingPhone">-</span></p>
+                    </div>
+                </div>
+
+                <!-- Payment Info Card -->
+                <div class="payment-card">
+                    <h3><i class="fas fa-credit-card"></i> Payment Details</h3>
+                    <div class="payment-info">
+                        <p><strong>Method:</strong> <span id="paymentMethod">-</span></p>
+                        <p><strong>Status:</strong> <span id="paymentStatus">-</span></p>
+                        <p><strong>Transaction ID:</strong> <span id="transactionId">-</span></p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (Seller Only) -->
+                <div class="order-actions" id="orderActions" style="display:none;">
+                    <h3><i class="fas fa-cog"></i> Manage Order</h3>
+                    <div class="action-buttons">
+                        <button class="btn-action btn-processing" data-status="processing"><i class="fas fa-spinner"></i> Mark Processing
+                        </button>
+                        <button class="btn-action btn-shipped" data-status="shipped">
+                            <i class="fas fa-truck"></i> Mark Shipped
+                        </button>
+                        <button class="btn-action btn-delivered" data-status="delivered">
+                            <i class="fas fa-check-circle"></i> Mark Delivered
+                        </button>
+                        <button class="btn-action btn-cancel" data-status="cancelled">
+                            <i class="fas fa-times"></i> Cancel Order
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customer Actions -->
+                <div class="customer-actions" id="customerActions">
+                    <button class="btn-action btn-contact" id="contactSellerBtn">
+                        <i class="fas fa-envelope"></i> Contact Seller
+                    </button>
+                    <button class="btn-action btn-review" id="reviewBtn" style="display:none;">
+                        <i class="fas fa-star"></i> Write a Review
+                    </button>
+                    <button class="btn-action btn-reorder" id="reorderBtn">
+                        <i class="fas fa-redo"></i> Reorder
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========== CONTACT SELLER MODAL ========== -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-envelope"></i> Contact Seller</h3>
+                <button class="modal-close" id="closeContactModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Seller:</strong> <span id="contactSellerName">-</span></p>
+                <p><strong>Order #:</strong> <span id="contactOrderId">-</span></p>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="contactSubject">Subject</label>
+                        <input type="text" id="contactSubject" placeholder="Question about my order" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="contactMessage">Message</label>
+                        <textarea id="contactMessage" rows="4" placeholder="Write your message here..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary" id="sendMessageBtn">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TOAST NOTIFICATION ========== -->
+    <div id="toast" class="toast">
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        // =============================================
+        // 1. GET ORDER ID FROM URL
+        // =============================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('id');
+
+        if (!orderId) {
+            showToast('❌ No order selected!');
+            setTimeout(() => {
+                window.location.href = 'order-history.html';
+            }, 2000);
+        }
+
+        // =============================================
+        // 2. LOAD ORDER DATA
+        // =============================================
+        let currentOrder = null;
+        let userRole = 'customer'; // 'customer' or 'seller'
+
+        async function loadOrder() {
+            try {
+                // Simulated API call
+                const order = await getOrderById(orderId);if (!order) {
+                    showToast('❌ Order not found!');
+                    setTimeout(() => {
+                        window.location.href = 'order-history.html';
+                    }, 2000);
+                    return;
+                }
+
+                currentOrder = order;
+                
+                // Determine user role
+                userRole = order.userRole || 'customer';
+                
+                // Populate order details
+                populateOrderDetails(order);
+                
+                // Update progress steps
+                updateProgress(order.status);
+                
+                // Show/hide seller actions
+                if (userRole === 'seller') {
+                    document.getElementById('orderActions').style.display = 'block';
+                    document.getElementById('sellerInfoCard').style.display = 'none';
+                } else {
+                    document.getElementById('orderActions').style.display = 'none';
+                    document.getElementById('sellerInfoCard').style.display = 'block';
+                }
+
+                // Show review button if delivered
+                if (order.status === 'delivered' && userRole === 'customer') {
+                    document.getElementById('reviewBtn').style.display = 'inline-block';
+                }
+
+            } catch (error) {
+                console.error('Error loading order:', error);
+                showToast('❌ Failed to load order data');
+            }
+        }
+
+        // =============================================
+        // 3. SIMULATED API
+        // =============================================
+        function getOrderById(id) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // Sample order data
+                    const sampleOrder = {
+                        id: id || 'ORD-2024-001',
+                        date: '2024-06-20T14:30:00',
+                        status: 'processing',
+                        items: [
+                            {
+                                id: 'prod_001',
+                                name: 'Wireless Bluetooth Headphones',
+                                price: 49.99,
+                                quantity: 2,
+                                image: 'https://via.placeholder.com/80x80/4F46E5/FFFFFF?text=Headphones',
+                                seller: 'TechZone Store',
+                                sellerId: 'seller_001'
+                            },
+                            {
+                                id: 'prod_002',
+                                name: 'Premium Leather Wallet',
+                                price: 29.99,
+                                quantity: 1,
+                                image: 'https://via.placeholder.com/80x80/818CF8/FFFFFF?text=Wallet',
+                                seller: 'FashionHub',
+                                sellerId: 'seller_002'
+                            }
+                        ],
+                        subtotal: 129.97,
+                        shipping: 5.99,
+                        tax: 10.80,
+                        total: 146.76,
+                        commission: 10.40, // 8% of total
+                        shippingDetails: {
+                            name: 'John Doe',
+                            address: '123 Main Street',
+                            city: 'New York',
+                            state: 'NY',
+                            zip: '10001',
+                            country: 'USA',
+                            phone: '+1 555-123-4567'
+                        },
+                        payment: {
+                            method: 'Credit Card',
+                            status: 'Paid',
+                            transactionId: 'TXN-789456123'
+                        },
+                        notes: 'Please leave at front door. Ring doorbell.',
+                        seller: 'TechZone Store',
+                        userRole: 'customer'
+                    };// Try to get from localStorage first
+                    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+                    const found = orders.find(o => o.id === id);
+                    
+                    resolve(found || sampleOrder);
+                }, 800);
+            });
+        }
+
+        function updateOrderStatusAPI(orderId, status) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+                    const index = orders.findIndex(o => o.id === orderId);
+                    
+                    if (index !== -1) {
+                        orders[index].status = status;
+                        orders[index].updatedAt = new Date().toISOString();
+                        localStorage.setItem('orders', JSON.stringify(orders));
+                    }
+                    
+                    resolve({ success: true, status: status });
+                }, 1000);
+            });
+        }
+
+        // =============================================
+        // 4. POPULATE ORDER DETAILS
+        // =============================================
+        function populateOrderDetails(order) {
+            // Order header
+            document.getElementById('orderId').textContent = order.id;
+            document.getElementById('orderDate').textContent = 
+                new Date(order.date).toLocaleString('en-US', {
+                    dateStyle: 'long',
+                    timeStyle: 'short'
+                });
+
+            // Status badge
+            const statusBadge = document.getElementById('orderStatusBadge');
+            statusBadge.className = status-badge status-${order.status};
+            statusBadge.innerHTML = getStatusIcon(order.status) + ' ' + 
+                order.status.charAt(0).toUpperCase() + order.status.slice(1);
+
+            // Order items
+            const itemsContainer = document.getElementById('orderItems');
+            itemsContainer.innerHTML = '';
+            
+            order.items.forEach(item => {
+                const itemTotal = (item.price * item.quantity).toFixed(2);
+                const div = document.createElement('div');
+                div.className = 'order-item';
+                div.innerHTML = 
+                    <img src="${item.image}" alt="${item.name}" class="item-image" />
+                    <div class="item-details">
+                        <h4>${item.name}</h4>
+                        <p class="item-seller"><i class="fas fa-store"></i> ${item.seller}</p>
+                        <div class="item-meta">
+                            <span class="item-price">₦${item.price.toLocaleString()}</span>
+                            <span class="item-quantity">Qty: ${item.quantity}</span>
+                            <span class="item-total">₦${Number(itemTotal).toLocaleString()}</span>
+                        </div>
+                    </div>
+                ;
+                itemsContainer.appendChild(div);
+            });
+
+            // Seller info
+            if (order.items && order.items.length > 0) {
+                document.getElementById('sellerNameDisplay').textContent = order.items[0].seller || 'N/A';
+            }
+
+            // Order notes
+            document.getElementById('orderNotes').textContent = order.notes || 'No special instructions';
+
+            // Summary
+            document.getElementById('subtotal').textContent = `₦${order.subtotal.toLocaleString()}`;
+            document.getElementById('shippingCost').textContent = `₦${order.shipping.toLocaleString()}`;
+            document.getElementById('tax').textContent = `₦${order.tax.toLocaleString()}`;
+            document.getElementById('totalAmount').textContent = `₦${order.total.toLocaleString()}`;
+            
+            const commission = order.total * 0.08;
+            document.getElementById('commissionAmount').textContent = `₦${commission.toLocaleString()}`;// Shipping details
+            const ship = order.shippingDetails;
+            document.getElementById('shippingName').textContent = ship.name;
+            document.getElementById('shippingAddress').textContent = ship.address;
+            document.getElementById('shippingCity').textContent = ship.city;
+            document.getElementById('shippingState').textContent = ship.state;
+            document.getElementById('shippingZip').textContent = ship.zip;
+            document.getElementById('shippingCountry').textContent = ship.country;
+            document.getElementById('shippingPhone').textContent = ship.phone;
+
+            // Payment details
+            document.getElementById('paymentMethod').textContent = order.payment.method;
+            document.getElementById('paymentStatus').textContent = order.payment.status;
+            document.getElementById('transactionId').textContent = order.payment.transactionId;
+
+            // Contact modal seller name
+            document.getElementById('contactSellerName').textContent = order.items[0]?.seller || 'Seller';
+            document.getElementById('contactOrderId').textContent = order.id;
+        }
+
+        // =============================================
+        // 5. UPDATE ORDER PROGRESS
+        // =============================================
+        function updateProgress(status) {
+            const steps = document.querySelectorAll('.step');
+            const statusMap = {
+                'pending': 1,
+                'processing': 2,
+                'shipped': 3,
+                'delivered': 4,
+                'cancelled': 0
+            };
+
+            const currentStep = statusMap[status] || 0;
+
+            steps.forEach((step, index) => {
+                const stepNum = index + 1;
+                if (stepNum <= currentStep) {
+                    step.classList.add('completed');
+                } else {
+                    step.classList.remove('completed');
+                }
+                
+                // Highlight current step
+                if (stepNum === currentStep && status !== 'cancelled') {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+
+            // If cancelled, show different styling
+            if (status === 'cancelled') {
+                steps.forEach(step => {
+                    step.classList.remove('active');
+                    step.classList.add('cancelled');
+                });
+            }
+        }
+
+        // =============================================
+        // 6. STATUS ICON HELPER
+        // =============================================
+        function getStatusIcon(status) {
+            const icons = {
+                'pending': '<i class="fas fa-clock"></i>',
+                'processing': '<i class="fas fa-spinner"></i>',
+                'shipped': '<i class="fas fa-truck"></i>',
+                'delivered': '<i class="fas fa-check-circle"></i>',
+                'cancelled': '<i class="fas fa-times-circle"></i>'
+            };
+            return icons[status] || '<i class="fas fa-info-circle"></i>';
+        }
+
+        // =============================================
+        // 7. UPDATE ORDER STATUS (Seller)
+        // =============================================
+        document.querySelectorAll('.btn-action[data-status]').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const status = this.dataset.status;
+                const confirmMsg = Are you sure you want to mark this order as "${status}"?;
+                
+                if (!confirm(confirmMsg)) return;
+
+                try {
+                    this.disabled = true;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';await updateOrderStatusAPI(orderId, status);
+                    
+                    showToast(✅ Order status updated to "${status}");
+                    
+                    // Update UI
+                    const statusBadge = document.getElementById('orderStatusBadge');
+                    statusBadge.className = status-badge status-${status};
+                    statusBadge.innerHTML = getStatusIcon(status) + ' ' + 
+                        status.charAt(0).toUpperCase() + status.slice(1);
+                    
+                    updateProgress(status);
+                    
+                    // Update currentOrder status
+                    if (currentOrder) {
+                        currentOrder.status = status;
+                    }
+
+                    this.disabled = false;
+                    this.innerHTML = this.getAttribute('data-original-text') || this.textContent;
+
+                } catch (error) {
+                    showToast('❌ Failed to update order status');
+                    this.disabled = false;
+                    this.innerHTML = this.textContent;
+                }
+            });
+
+            // Store original text
+            btn.setAttribute('data-original-text', btn.innerHTML);
+        });
+
+        // =============================================
+        // 8. CONTACT SELLER
+        // =============================================
+        const contactModal = document.getElementById('contactModal');
+        const closeContactModal = document.getElementById('closeContactModal');
+        const contactSellerBtn = document.getElementById('contactSellerBtn');
+        const contactForm = document.getElementById('contactForm');
+
+        function openContactModal() {
+            contactModal.style.display = 'block';
+        }
+
+        function closeContactModalFunc() {
+            contactModal.style.display = 'none';
+        }
+
+        if (contactSellerBtn) {
+            contactSellerBtn.addEventListener('click', openContactModal);
+        }
+
+        document.querySelectorAll('#sellerContactBtn').forEach(btn => {
+            btn.addEventListener('click', openContactModal);
+        });
+
+        closeContactModal.addEventListener('click', closeContactModalFunc);
+        window.addEventListener('click', (e) => {
+            if (e.target === contactModal) closeContactModalFunc();
+        });
+
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const subject = document.getElementById('contactSubject').value;
+            const message = document.getElementById('contactMessage').value;
+            
+            if (!subject || !message) {
+                showToast('❌ Please fill in all fields');
+                return;
+            }
+
+            showToast('✅ Message sent to seller!');
+            contactForm.reset();
+            closeContactModalFunc();
+        });
+
+        // =============================================
+        // 9. REORDER
+        // =============================================
+        document.getElementById('reorderBtn').addEventListener('click', function() {
+            if (currentOrder) {
+                // Add items to cart
+                const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                currentOrder.items.forEach(item => {
+                    const existing = cart.find(c => c.id === item.id);
+                    if (existing) {
+                        existing.quantity += item.quantity;
+                    } else {
+                        cart.push({ ...item });
+                    }
+                });
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartCount();
+                showToast('🛒 Items added to cart!');
+                
+                setTimeout(() => {
+                    window.location.href = 'cart.html';
+                }, 1500);
+            }
+        });// =============================================
+        // 10. REVIEW (Redirect)
+        // =============================================
+        document.getElementById('reviewBtn').addEventListener('click', function() {
+            window.location.href = write-review.html?order=${orderId};
+        });
+
+        // =============================================
+        // 11. BACK BUTTON
+        // =============================================
+        document.getElementById('backButton').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (userRole === 'seller') {
+                window.location.href = 'seller-orders.html';
+            } else {
+                window.location.href = 'order-history.html';
+            }
+        });
+
+        // =============================================
+        // 12. CART COUNT
+        // =============================================
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        // =============================================
+        // 13. TOAST NOTIFICATION
+        // =============================================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // =============================================
+        // 14. USER AUTH CHECK
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('userName').textContent = user.name || 'User';
+            updateCartCount();
+
+            // Load order
+            if (orderId) {
+                loadOrder();
+            }
+
+            // Logout
+            document.getElementById('logoutNav').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.clear();
+                window.location.href = 'login.html';
+            });
+        });
+    </script>
+
+    <!-- ========== CSS STYLES ========== -->
+    <style>
+        /* ===== RESET & BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #F3F4F6; 
+            color: #1E293B;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        .nav-brand {
+            font-size: 22px;
+            font-weight: 700;
+            color: #4F46E5;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        .nav-links a {color: #4B5563;
+            text-decoration: none;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+        .nav-links a:hover { color: #4F46E5; }
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #4B5563;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .dropdown-btn:hover { color: #4F46E5; }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: #fff;
+            min-width: 200px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-radius: 12px;
+            padding: 8px 0;
+            z-index: 1000;
+        }
+        .dropdown-content a {
+            display: block;
+            padding: 10px 20px;
+            color: #1E293B;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .dropdown-content a:hover { background: #F3F4F6; }
+        .dropdown-content hr {
+            border: none;
+            border-top: 1px solid #E5E7EB;
+            margin: 6px 0;
+        }
+        .dropdown:hover .dropdown-content { display: block; }
+
+        /* ===== MAIN CONTAINER ===== */
+        .order-detail-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* ===== BACK NAV ===== */
+        .back-nav { margin-bottom: 20px; }
+        .back-link {
+            color: #4F46E5;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .back-link:hover { color: #4338CA; text-decoration: underline; }
+
+        /* ===== ORDER HEADER ===== */
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 24px 30px;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        .order-header h1 { font-size: 26px; color: #1E293B; }
+        .order-date { color: #6B7280; font-size: 14px; margin-top: 4px; }
+        .status-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .status-pending { background: #FEF3C7; color: #92400E; }
+        .status-processing { background: #DBEAFE; color: #1E40AF; }
+        .status-shipped { background: #E0E7FF; color: #3730A3; }
+        .status-delivered { background: #D1FAE5; color: #065F46; }
+        .status-cancelled { background: #FEE2E2; color: #991B1B; }
+
+        /* ===== ORDER PROGRESS ===== */
+        .order-progress {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 28px;
+            left: 5%;
+            right: 5%;
+            height: 3px;
+            background: #E5E7EB;
+            z-index: 1;
+        }
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;flex: 1;
+            position: relative;
+            z-index: 2;
+        }
+        .step-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #E5E7EB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9CA3AF;
+            font-size: 18px;
+            transition: 0.3s;
+            border: 3px solid #E5E7EB;
+        }
+        .step.completed .step-icon {
+            background: #4F46E5;
+            color: #fff;
+            border-color: #4F46E5;
+        }
+        .step.active .step-icon {
+            background: #4F46E5;
+            color: #fff;
+            border-color: #4F46E5;
+            animation: pulse 2s infinite;
+        }
+        .step.cancelled .step-icon {
+            background: #EF4444;
+            color: #fff;
+            border-color: #EF4444;
+        }
+        .step span {
+            font-size: 13px;
+            color: #6B7280;
+            font-weight: 500;
+        }
+        .step.completed span { color: #4F46E5; }
+        .step.active span { color: #4F46E5; font-weight: 600; }
+        .step.cancelled span { color: #EF4444; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* ===== ORDER GRID ===== */
+        .order-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+        }
+
+        /* ===== ORDER ITEMS ===== */
+        .order-items-section {
+            background: #fff;
+            padding: 24px 30px;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .order-items-section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .order-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        .order-item:last-child { border-bottom: none; }
+        .item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #E5E7EB;
+        }
+        .item-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .item-details h4 { font-size: 16px; margin-bottom: 4px; }
+        .item-seller { font-size: 13px; color: #6B7280; margin-bottom: 6px; }
+        .item-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+        }
+        .item-price { font-weight: 600; color: #1E293B; }
+        .item-quantity { color: #6B7280; }
+        .item-total { font-weight: 600; color: #4F46E5; }
+
+        /* ===== SELLER INFO ===== */
+        .seller-info-card {
+            margin-top: 20px;
+            padding: 20px;
+            background: #F8FAFC;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+        }
+        .seller-info-card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .seller-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .seller-name-display { font-weight: 600; font-size: 15px; }
+        .btn-contact-seller {
+            background: #4F46E5;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius

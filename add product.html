@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Add Product - Seller Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+    <div class="seller-layout">
+        <!-- ========== SIDEBAR ========== -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h2><i class="fas fa-store"></i> MyStore</h2>
+                <p class="seller-name">Welcome, <span id="sellerName">Seller</span></p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="seller-dashboard.html"><i class="fas fa-chart-pie"></i> Overview</a>
+                <a href="add-product.html" class="active"><i class="fas fa-plus-circle"></i> Add Product</a>
+                <a href="seller-products.html"><i class="fas fa-box"></i> My Products</a>
+                <a href="seller-orders.html"><i class="fas fa-truck"></i> Orders</a>
+                <a href="payout-history.html"><i class="fas fa-wallet"></i> Payouts</a>
+                <a href="seller-settings.html"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- ========== MAIN CONTENT ========== -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="page-header">
+                <h1><i class="fas fa-plus-circle"></i> Add New Product</h1>
+                <div class="header-actions">
+                    <span class="badge">Seller</span>
+                </div>
+            </header>
+
+            <!-- ====== PRODUCT FORM ====== -->
+            <section class="product-form-section">
+                <form id="productForm" class="product-form" enctype="multipart/form-data">
+                    
+                    <!-- Product Name -->
+                    <div class="form-group">
+                        <label for="productName">Product Name <span class="required">*</span></label>
+                        <input type="text" id="productName" name="productName" 
+                               placeholder="e.g., Wireless Bluetooth Headphones" required />
+                    </div>
+
+                    <!-- Category & Price Row -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category">Category <span class="required">*</span></label>
+                            <select id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="electronics">Electronics</option>
+                                <option value="fashion">Fashion</option>
+                                <option value="home">Home & Living</option>
+                                <option value="beauty">Beauty & Health</option>
+                                <option value="sports">Sports & Outdoors</option>
+                                <option value="toys">Toys & Games</option>
+                                <option value="books">Books</option>
+                                <option value="automotive">Automotive</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="price">Price ($) <span class="required">*</span></label>
+                            <input type="number" id="price" name="price" 
+                                   placeholder="0.00" step="0.01" min="0" required />
+                        </div>
+                    </div><!-- Stock & Discount Row -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stock">Stock Quantity <span class="required">*</span></label>
+                            <input type="number" id="stock" name="stock" 
+                                   placeholder="10" min="0" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="discount">Discount (%)</label>
+                            <input type="number" id="discount" name="discount" 
+                                   placeholder="0" min="0" max="100" />
+                            <small>Optional: Enter discount percentage</small>
+                        </div>
+                    </div>
+
+                    <!-- Product Description -->
+                    <div class="form-group">
+                        <label for="description">Description <span class="required">*</span></label>
+                        <textarea id="description" name="description" rows="5" 
+                                  placeholder="Describe your product in detail..." required></textarea>
+                    </div>
+
+                    <!-- Product Images -->
+                    <div class="form-group">
+                        <label for="productImages">Product Images <span class="required">*</span></label>
+                        <div class="image-upload-area" id="imageUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop images here or click to browse</p>
+                            <input type="file" id="productImages" name="productImages" 
+                                   accept="image/*" multiple required />
+                        </div>
+                        <div id="imagePreview" class="image-preview"></div>
+                        <small>Upload up to 5 images (JPEG, PNG, WebP)</small>
+                    </div>
+
+                    <!-- Additional Options -->
+                    <div class="form-group">
+                        <label>Product Options</label>
+                        <div class="options-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="featured" /> 
+                                <span>Featured Product</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="freeShipping" /> 
+                                <span>Free Shipping</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Commission Info (Auto-calculated) -->
+                    <div class="commission-info">
+                        <div class="info-card">
+                            <i class="fas fa-percentage"></i>
+                            <div>
+                                <h4>Platform Commission: <strong>8%</strong></h4>
+                                <p id="commissionPreview">You'll receive <strong>$0.00</strong> per sale</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="window.location.href='seller-dashboard.html'">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn-primary" id="submitBtn">
+                            <i class="fas fa-spinner fa-spin" id="loadingIcon" style="display:none;"></i>
+                            <span id="submitText">Publish Product</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div><!-- ========== TOAST NOTIFICATION ========== -->
+    <div id="toast" class="toast">
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        // =============================================
+        // 1. IMAGE PREVIEW WITH DRAG & DROP
+        // =============================================
+        const uploadArea = document.getElementById('imageUploadArea');
+        const fileInput = document.getElementById('productImages');
+        const previewContainer = document.getElementById('imagePreview');
+
+        // Click to browse
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // Drag & Drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#4F46E5';
+            uploadArea.style.background = '#EEF2FF';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#D1D5DB';
+            uploadArea.style.background = '#F9FAFB';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#D1D5DB';
+            uploadArea.style.background = '#F9FAFB';
+            const files = e.dataTransfer.files;
+            fileInput.files = files;
+            previewImages(files);
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            previewImages(e.target.files);
+        });
+
+        function previewImages(files) {
+            previewContainer.innerHTML = '';
+            if (files.length > 5) {
+                alert('You can upload maximum 5 images.');
+                fileInput.value = '';
+                return;
+            }
+            Array.from(files).forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = 
+                        <img src="${e.target.result}" alt="Product ${index+1}" />
+                        <button type="button" class="remove-image" data-index="${index}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    ;
+                    previewContainer.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Remove image functionality
+            document.querySelectorAll('.remove-image').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Remove from preview
+                    this.parentElement.remove();
+                    // Clear file input (simplified - you can implement more robust)
+                    fileInput.value = '';
+                });
+            });
+        }
+
+        // =============================================
+        // 2. PRICE & COMMISSION PREVIEW
+        // =============================================
+        const priceInput = document.getElementById('price');
+        const commissionPreview = document.getElementById('commissionPreview');
+
+        priceInput.addEventListener('input', function() {
+            const price = parseFloat(this.value) || 0;
+            const commission = price * 0.08;
+            const sellerEarns = price - commission;
+            commissionPreview.innerHTML = 
+                `You'll receive <strong>₦${sellerEarns.toLocaleString()}</strong> per sale 
+                (after 8% commission: <strong>₦${commission.toLocaleString()}</strong>)`;
+        });
+
+        // =============================================
+        // 3. FORM SUBMISSION
+        // =============================================
+        const form = document.getElementById('productForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingIcon = document.getElementById('loadingIcon');
+        const submitText = document.getElementById('submitText');form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Show loading state
+            loadingIcon.style.display = 'inline-block';
+            submitText.textContent = 'Publishing...';
+            submitBtn.disabled = true;
+
+            // Collect form data
+            const formData = new FormData(form);
+            
+            // Add seller ID (from localStorage or session)
+            const seller = JSON.parse(localStorage.getItem('seller') || '{}');
+            formData.append('sellerId', seller.id || 'seller_001');
+            formData.append('commissionRate', '8');
+
+            try {
+                // SIMULATED API CALL - Replace with your actual API
+                await new Promise((resolve) => setTimeout(resolve, 2000));
+
+                // Simulate success
+                showToast('✅ Product published successfully!');
+                
+                // Reset form
+                form.reset();
+                previewContainer.innerHTML = '';
+                commissionPreview.innerHTML = You'll receive <strong>$0.00</strong> per sale;
+                
+                // Redirect after 2 seconds
+                setTimeout(() => {
+                    window.location.href = 'seller-products.html';
+                }, 2000);
+
+            } catch (error) {
+                showToast('❌ Failed to publish product. Please try again.');
+                console.error('Error:', error);
+            } finally {
+                loadingIcon.style.display = 'none';
+                submitText.textContent = 'Publish Product';
+                submitBtn.disabled = false;
+            }
+        });
+
+        // =============================================
+        // 4. TOAST NOTIFICATION
+        // =============================================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // =============================================
+        // 5. LOAD SELLER NAME
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const seller = JSON.parse(localStorage.getItem('seller') || '{"name":"Seller"}');
+            document.getElementById('sellerName').textContent = seller.name || 'Seller';
+        });
+
+        // =============================================
+        // 6. LOGOUT
+        // =============================================
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+    </script>
+
+    <!-- ========== CSS STYLES (inline for demo - move to style.css) ========== -->
+    <style>
+        /* ===== RESET & BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #F3F4F6; }
+
+        /* ===== SIDEBAR ===== */
+        .seller-layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: #1E293B;
+            color: #fff;
+            padding: 20px 0;
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
+        }
+        .sidebar-brand { padding: 0 24px 30px 24px; border-bottom: 1px solid #334155; }
+        .sidebar-brand h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand h2 i { color: #818CF8; }.seller-name { font-size: 14px; color: #94A3B8; margin-top: 5px; }
+        .sidebar-nav { padding: 20px 12px; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+        .sidebar-nav a:hover { background: #334155; color: #fff; }
+        .sidebar-nav a.active { background: #4F46E5; color: #fff; }
+        .sidebar-nav a i { width: 20px; text-align: center; }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px 40px;
+            width: 100%;
+            min-height: 100vh;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+        .page-header h1 { font-size: 28px; color: #1E293B; }
+        .badge {
+            background: #4F46E5;
+            color: #fff;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        /* ===== FORM ===== */
+        .product-form-section {
+            background: #fff;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .form-group { margin-bottom: 22px; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #1E293B;
+            font-size: 14px;
+        }
+        .required { color: #EF4444; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: 0.3s;
+            background: #FAFAFA;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4F46E5;
+            background: #fff;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* ===== IMAGE UPLOAD ===== */
+        .image-upload-area {
+            border: 2px dashed #D1D5DB;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #F9FAFB;
+        }
+        .image-upload-area:hover {
+            border-color: #4F46E5;
+            background: #EEF2FF;
+        }
+        .image-upload-area i { font-size: 48px; color: #9CA3AF; margin-bottom: 10px; }
+        .image-upload-area p { color: #6B7280; font-size: 14px; }
+        .image-upload-area input[type="file"] { display: none; }
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .preview-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #E5E7EB;
+        }
+        .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+        .remove-image {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #EF4444;
+            border: none;
+            color: #fff;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .remove-image:hover { background: #DC2626; }/* ===== OPTIONS ===== */
+        .options-group {
+            display: flex;
+            gap: 25px;
+            padding-top: 6px;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #4F46E5;
+        }
+
+        /* ===== COMMISSION INFO ===== */
+        .commission-info {
+            background: #F0FDF4;
+            border: 1px solid #86EFAC;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 20px 0;
+        }
+        .info-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .info-card i { font-size: 28px; color: #16A34A; }
+        .info-card h4 { color: #166534; font-size: 15px; }
+        .info-card p { color: #15803D; font-size: 14px; margin-top: 2px; }
+
+        /* ===== BUTTONS ===== */
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .btn-primary {
+            background: #4F46E5;
+            color: #fff;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            flex: 1;
+        }
+        .btn-primary:hover { background: #4338CA; transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary {
+            background: #F3F4F6;
+            color: #4B5563;
+            padding: 14px 32px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-secondary:hover { background: #E5E7EB; }
+
+        /* ===== TOAST ===== */
+        .toast {
+            visibility: hidden;
+            min-width: 300px;
+            background: #1E293B;
+            color: #fff;
+            text-align: center;
+            padding: 16px 24px;
+            border-radius: 12px;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 9999;
+            font-size: 15px;
+        }
+        .toast.show {
+            visibility: visible;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .sidebar { width: 200px; }
+            .main-content { margin-left: 200px; padding: 20px; }
+            .form-row { grid-template-columns: 1fr; }
+            .form-actions { flex-direction: column; }
+            .options-group { flex-wrap: wrap; }
+        }
+        @media (max-width: 480px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 15px; }
+            .product-form-section { padding: 20px; }
+        }
+    </style>
+</body>
+</html>

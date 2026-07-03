@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment & Payout – Paystack</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 560px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+        }
+        h1 { font-size: 24px; color: #1a1a2e; margin-bottom: 6px; }
+        .sub { color: #6b7280; font-size: 15px; margin-bottom: 28px; }
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin: 28px 0 14px 0;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.2s;
+            background: white;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14,165,233,0.1);
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 6px;
+        }
+        .btn:hover { background: #0284c7; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(14,165,233,0.25); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-payout { background: #10b981; }
+        .btn-payout:hover { background: #059669; box-shadow: 0 8px 20px rgba(16,185,129,0.25); }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            max-width: 400px;
+            z-index: 999;
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.success { background: #16a34a; }
+        .toast.error { background: #dc2626; }
+        .toast.info { background: #2563eb; }
+        .divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 30px 0 10px 0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #f0fdf4;
+            color: #16a34a;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .note {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+        .row2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 480px) {
+            .container { padding: 24px; }
+            .row2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div><div class="container">
+    <h1>💳 Payment & Payout</h1>
+    <p class="sub">Accept payments via card (including Mastercard) and send payouts to your customers.</p>
+
+    <!-- ========== PAYMENT SECTION ========== -->
+    <div class="section-title">💰 Collect Payment</div>
+    <form id="paymentForm">
+        <div class="form-group">
+            <label for="payEmail">Customer Email</label>
+            <input type="email" id="payEmail" placeholder="customer@example.com" required />
+        </div>
+        <div class="form-group">
+            <label for="payAmount">Amount (NGN)</label>
+            <input type="number" id="payAmount" placeholder="5000" min="100" required />
+        </div>
+        <button type="submit" class="btn" id="payBtn">Pay Now (Card / Mastercard)</button>
+        <p class="note">🔒 Secured by Paystack – supports VISA, Mastercard, Verve, and more.</p>
+    </form>
+
+    <div class="divider"></div>
+
+    <!-- ========== PAYOUT SECTION ========== -->
+    <div class="section-title">📤 Send Payout</div>
+    <p style="font-size:14px; color:#6b7280; margin-bottom:14px;">
+        Create a transfer recipient and send money from your Paystack balance.
+    </p>
+    <form id="payoutForm">
+        <div class="form-group">
+            <label for="payoutName">Recipient Full Name</label>
+            <input type="text" id="payoutName" placeholder="John Doe" required />
+        </div>
+        <div class="form-group">
+            <label for="payoutAccount">Bank Account Number</label>
+            <input type="text" id="payoutAccount" placeholder="0123456789" required />
+        </div>
+        <div class="form-group">
+            <label for="payoutBank">Bank Code</label>
+            <select id="payoutBank" required>
+                <option value="">Select bank...</option>
+                <option value="001">Access Bank</option>
+                <option value="011">First Bank</option>
+                <option value="014">GTBank</option>
+                <option value="033">UBA</option>
+                <option value="035">Zenith Bank</option>
+                <option value="057">Zenith Bank (old)</option>
+                <option value="044">Access Bank (Diamond)</option>
+                <option value="058">GTBank (old)</option>
+                <option value="063">Sterling Bank</option>
+                <option value="070">Fidelity Bank</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="payoutAmount">Amount (NGN)</label>
+            <input type="number" id="payoutAmount" placeholder="2000" min="100" required />
+        </div>
+        <button type="submit" class="btn btn-payout" id="payoutBtn">Send Payout</button>
+        <p class="note">live key – payouts will be simulated. For live, enable on your dashboard.</p>
+    </form>
+
+    <div class="divider"></div>
+    <div style="text-align:center; font-size:13px; color:#9ca3af;">
+        <span class="badge">🔐 live key </span> 
+    </div>
+</div>
+
+<!-- ===== PAYSTACK INLINE SCRIPT ===== -->
+<script src="https://js.paystack.co/v1/inline.js"></script>
+
+<script>
+    (function() {
+        // ⚠️ REPLACE WITH YOUR PAYSTACK TEST PUBLIC KEY
+        // Get from Dashboard → Settings → API Keys & Webhooks
+        const PAYSTACK_PUBLIC_KEY = ';
+
+        // DOM refs
+        const toast = document.getElementById('toast');
+
+        // ---- Toast ----
+        function showToast(msg, type = 'info') {
+            toast.textContent = msg;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 5000);
+        }
+
+        // ============================================================// 1. PAYMENT – collect via Paystack inline (supports Mastercard)
+        // ============================================================
+        const paymentForm = document.getElementById('paymentForm');
+        const payBtn = document.getElementById('payBtn');
+
+        paymentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('payEmail').value.trim();
+            const amountRaw = document.getElementById('payAmount').value.trim();
+            const amountKobo = parseFloat(amountRaw) * 100;
+
+            if (!email || !email.includes('@')) {
+                showToast('Please enter a valid email.', 'error');
+                return;
+            }
+            if (!amountRaw || amountKobo < 100) {
+                showToast('Amount must be at least ₦100.', 'error');
+                return;
+            }
+
+            payBtn.enabled = true;
+            payBtn.textContent = 'Processing...';
+
+            try {
+                const handler = PaystackPop.setup({
+                    key: PAYSTACK_PUBLIC_KEY,pk_live_90046fc99182de963ff5406b045a79a6a0e13328
+                    email: email,samuelijegbu
+                    amount: Math.round(amountKobo),
+                    currency: 'NGN',
+                    ref: 'PAY_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                    callback: function(response) {
+                        showToast('✅ Payment successful! Ref: ' + response.reference, 'success');
+                        payBtn.enabled
+                     = false;
+                        payBtn.textContent = 'Pay Now (Card / Mastercard)';
+                        // ⚠️ Verify on your server: POST /api/verify-payment
+                    },
+                    onClose: function() {
+                        showToast('Payment cancelled.', 'error');
+                        payBtn. enabled = false;
+                        payBtn.textContent = 'Pay Now (Card / Mastercard)';
+                    }
+                });
+                handler.openIframe();
+            } catch (err) {
+                showToast('Error: ' + err.message, 'error');
+                payBtn.enabled = false;
+                payBtn.textContent = 'Pay Now (Card / Mastercard)';
+            }
+        });
+
+        // ============================================================
+        // 2. PAYOUT – create recipient + initiate transfer (via server)
+        // ============================================================
+        const payoutForm = document.getElementById('payoutForm');
+        const payoutBtn = document.getElementById('payoutBtn');
+
+        payoutForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('payoutName').value.trim();
+            const account = document.getElementById('payoutAccount').value.trim();
+            const bankCode = document.getElementById('payoutBank').value;
+            const amount = document.getElementById('payoutAmount').value.trim();
+
+            if (!name  !account  !bankCode || !amount) {
+                showToast('Please fill all payout fields.', 'error');
+                return;
+            }
+            if (amount < 100) {
+                showToast('Minimum payout is ₦100.', 'error');
+                return;
+            }
+
+            payoutBtn.enabled = true;
+            payoutBtn.textContent = 'Processing...';
+
+            // 🚀 In production, call YOUR backend which uses the secret key.
+            // This example simulates the flow and shows the API calls.
+            // The backend would:
+            //   1. POST /transferrecipient  (create recipient)
+            //   2. POST /transfer           (initiate transfer)
+
+            // For demo, we simulate success after 1.5s
+            setTimeout(() => {
+                showToast('✅ Payout initiated! (simulated) Recipient: ' + name, 'success');
+                payoutBtn.enabled = false;
+                payoutBtn.textContent = 'Send Payout';// Log the exact API calls you'd make server-side:
+                console.log('🔐 SERVER-SIDE API CALLS (your backend should do this):');
+                console.log('1. POST https://api.paystack.co/transferrecipient');
+                console.log('   Body: { type: "nuban", name: "'+name+'", account_number: "'+account+'", bank_code: "'+bankCode+'" }');
+                console.log('2. POST https://api.paystack.co/transfer');
+                console.log('   Body: { source: "balance", amount: '+ (parseFloat(amount)*100) +', recipient: "RCP_xxx", reference: "TRF_..." }');
+                console.log('✅ See Paystack docs for full implementation: https://paystack.com/docs/transfers/');
+            }, 1500);
+        });
+
+        // ============================================================
+        // INFO: Mastercard is supported natively via Paystack
+        // ============================================================
+        console.log('ℹ️  Paystack inline.js supports Mastercard, VISA, Verve, and more.');
+        console.log('🔐 For production, move all secret-key operations to your server.');
+        console.log('📘 Paystack Transfer API docs: https://paystack.com/docs/transfers/single-transfers/');
+
+        // Show a helpful note on load
+        showToast('💡 live public key — Mastercard supported via Paystack', 'info');
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketLink - Connect Sellers & Buyers</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">MarketLink</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showPage('home')">Home</a></li>
+                <li><a href="#" onclick="showPage('buyer')">Buyer</a></li>
+                <li><a href="#" onclick="showPage('seller')">Seller</a></li>
+                <li><a href="#" onclick="showPage('admin')">Admin</a></li>
+                <li><a href="login.html">Login</a></li>
+                <li><a href="register.html">Register</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Home -->
+    <div id="home" class="page active">
+        <section class="hero">
+            <h1>MarketLink</h1>
+            <p>Professional Marketplace • Only <strong>8% Commission</strong></p>
+            <a href="register.html" class="btn btn-primary">Join as Seller or Buyer</a>
+        </section>
+        <div class="container">
+            <h2>Featured Products</h2>
+            <div id="product-grid" class="grid"></div>
+        </div>
+    </div>
+
+    <!-- Buyer Dashboard -->
+    <div id="buyer" class="page dashboard">
+        <div class="sidebar">
+            <h3>Buyer Menu</h3>
+            <ul>
+                <li onclick="switchBuyerTab(0)" class="tab active" id="buyer-tab-0">Shop</li>
+                <li onclick="switchBuyerTab(1)" class="tab" id="buyer-tab-1">Cart</li>
+            </ul>
+        </div>
+        <div class="main-content">
+            <h2>Buyer Dashboard</h2>
+            <div id="buyer-shop" class="tab-content active">
+                <div id="product-grid-buyer" class="grid"></div>
+            </div>
+            <div id="buyer-cart" class="tab-content">
+                <h3>Your Cart</h3>
+                <div id="cart-items"></div>
+                <button onclick="checkout()" class="btn btn-primary">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seller Dashboard -->
+    <div id="seller" class="page dashboard">
+        <div class="sidebar">
+            <h3>Seller Menu</h3>
+            <ul>
+                <li onclick="switchSellerTab(0)" class="tab active" id="seller-tab-0">Dashboard</li>
+                <li onclick="switchSellerTab(1)" class="tab" id="seller-tab-1">Add Product</li>
+                <li onclick="switchSellerTab(2)" class="tab" id="seller-tab-2">My Products</li>
+            </ul>
+        </div>
+        <div class="main-content">
+            <h2>Seller Dashboard • 8% Commission</h2>
+            <div id="seller-dashboard" class="tab-content active">
+                <div class="card">
+                    <h3>Welcome, Seller!</h3>
+                    <p>Upload products and reach thousands of buyers.</p>
+                </div>
+            </div>
+            <div id="seller-add" class="tab-content">
+                <h3>Add New Product</h3>
+                <form onsubmit="addProduct(event)" class="form">
+                    <input type="text" id="prod-name" placeholder="Product Name" required>
+                    <input type="number" id="prod-price" placeholder="Price ($)" step="0.01" required>
+                    <textarea id="prod-desc" placeholder="Description" required></textarea>
+                    <input type="text" id="prod-image" placeholder="Image URL (optional)">
+                    <button type="submit" class="btn btn-primary">Upload Product</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarketLink - My Orders</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8f9fa; color: #333; }
+    .navbar {
+      background: #00b4d8; color: white; padding: 16px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-size: 28px; font-weight: 700; }
+    .nav-links a { color: white; margin-left: 28px; text-decoration: none; font-weight: 500; }
+
+    .container {
+      max-width: 1280px;
+      margin: 40px auto;
+      padding: 0 5%;
+    }
+    .order-card {
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #eee;
+    }
+    .status {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .delivered { background: #27ae60; color: white; }
+    .pending { background: #f39c12; color: white; }
+    .product-list {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .order-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0;
+    }
+    .order-item img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header"></div>
+
+  <div class="container">
+    <h1 style="margin-bottom: 10px;">My Orders</h1>
+    <p style="color: #666; margin-bottom: 40px;">Track your purchases • Only 8% commission</p>
+
+    <div id="ordersContainer"></div>
+  </div>
+
+  <script>
+    // Load shared header
+    fetch('header.html')
+      .then(r => r.text())
+      .then(data => document.getElementById('header').innerHTML = data);
+
+    // Sample orders (in real app, this comes from backend)
+    const orders = [
+      {
+        id: "ORD-78492",
+        date: "2026-06-22",
+        total: 480000,
+        status: "Delivered",
+        items: [
+          { title: "iPhone 13 Pro Max", price: 480000, img: "https://via.placeholder.com/80x80/00b4d8/ffffff?text=iPhone" }
+        ]
+      },
+      {
+        id: "ORD-78491",
+        date: "2026-06-20",
+        total: 185000,
+        status: "Pending",
+        items: [
+          { title: "Modern 3-Seater Sofa", price: 185000, img: "https://via.placeholder.com/80x80/0077b6/ffffff?text=Sofa" }
+        ]
+      },
+      {
+        id: "ORD-78490",
+        date: "2026-06-18",
+        total: 45000,
+        status: "Delivered",
+        items: [
+          { title: "Nike Air Force 1", price: 45000, img: "https://via.placeholder.com/80x80/00b4d8/ffffff?text=Nike" }
+        ]
+      }
+    ];
+
+    function renderOrders() {
+      const container = document.getElementById('ordersContainer');
+      container.innerHTML = '';
+
+      if (orders.length === 0) {
+        container.innerHTML = <p>You have no orders yet. <a href="marketplace.html">Start shopping</a></p>;
+        return;
+      }
+
+      orders.forEach(order => {
+        const card = document.createElement('div');
+        card.className = 'order-card';
+        card.innerHTML = `
+          <div class="order-header">
+            <div>
+              <strong>Order #${order.id}</strong><br>
+              <small>${order.date}</small>
+            </div>
+            <div>
+              <span class="status \( {order.status.toLowerCase()}"> \){order.status}</span>
+            </div>
+          </div><div class="product-list">
+            ${order.items.map(item => 
+              <div class="order-item">
+                <img src="\( {item.img}" alt=" \){item.title}">
+                <div>
+                  <strong>${item.title}</strong><br>
+                  ₦${item.price.toLocaleString()}
+                </div>
+              </div>
+            ).join('')}
+          </div>
+          
+          <div style="margin-top:20px; text-align:right; font-size:20px; font-weight:700;">
+            Total: ₦${order.total.toLocaleString()}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Render on load
+    renderOrders();
+  </script>
+</body>
+</html>

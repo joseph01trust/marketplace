@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Seller Orders - MyStore</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+    <div class="seller-layout">
+        <!-- ========== SIDEBAR ========== -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h2><i class="fas fa-store"></i> MyStore</h2>
+                <p class="seller-name">Welcome, <span id="sellerName">Seller</span></p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="seller-dashboard.html"><i class="fas fa-chart-pie"></i> Overview</a>
+                <a href="add-product.html"><i class="fas fa-plus-circle"></i> Add Product</a>
+                <a href="seller-products.html"><i class="fas fa-box"></i> My Products</a>
+                <a href="seller-orders.html" class="active"><i class="fas fa-truck"></i> Orders</a>
+                <a href="payout-history.html"><i class="fas fa-wallet"></i> Payouts</a>
+                <a href="seller-settings.html"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- ========== MAIN CONTENT ========== -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="page-header">
+                <div>
+                    <h1><i class="fas fa-truck"></i> Orders</h1>
+                    <p class="subtitle">Manage all your orders from customers</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-secondary" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </header>
+
+            <!-- ====== STATS CARDS ====== -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#DBEAFE; color:#1E40AF;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="pendingCount">0</h3>
+                        <p>Pending</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#E0E7FF; color:#3730A3;">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="processingCount">0</h3>
+                        <p>Processing</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#FEF3C7; color:#92400E;">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="shippedCount">0</h3>
+                        <p>Shipped</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#D1FAE5; color:#065F46;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="deliveredCount">0</h3>
+                        <p>Delivered</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#FEE2E2; color:#991B1B;"><i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="cancelledCount">0</h3>
+                        <p>Cancelled</p>
+                    </div>
+                </div>
+                <div class="stat-card total-card">
+                    <div class="stat-icon" style="background:#4F46E5; color:#fff;">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalRevenue">$0.00</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====== FILTERS & SEARCH ====== -->
+            <section class="filters-section">
+                <div class="filter-group">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search by order ID or customer..." />
+                    </div>
+                    <div class="filter-options">
+                        <select id="statusFilter">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="processing">Processing</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <select id="dateFilter">
+                            <option value="all">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn-primary" id="exportBtn">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </section>
+
+            <!-- ====== ORDERS TABLE ====== -->
+            <section class="orders-table-section">
+                <div class="table-container">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Commission (8%)</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersBody">
+                            <!-- Dynamically loaded -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- No Orders -->
+                <div id="noOrders" class="no-orders" style="display:none;">
+                    <i class="fas fa-inbox"></i>
+                    <h3>No Orders Found</h3>
+                    <p>You haven't received any orders yet. Share your products to start selling!</p>
+                    <a href="add-product.html" class="btn-primary">
+                        <i class="fas fa-plus-circle"></i> Add Product
+                    </a>
+                </div>
+
+                <!-- Loading -->
+                <div id="loadingOrders" class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading orders...</p>
+                </div><!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <button class="page-btn" id="prevPage" disabled>
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span id="pageInfo">Page 1 of 1</span>
+                    <button class="page-btn" id="nextPage" disabled>
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========== ORDER STATUS MODAL ========== -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Update Order Status</h3>
+                <button class="modal-close" id="closeStatusModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Order #:</strong> <span id="statusOrderId">-</span></p>
+                <p><strong>Customer:</strong> <span id="statusCustomer">-</span></p>
+                <div class="form-group">
+                    <label for="newStatus">Select Status</label>
+                    <select id="newStatus" class="form-control">
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="statusNote">Note (Optional)</label>
+                    <textarea id="statusNote" rows="3" placeholder="Add a note for the customer..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelStatus">Cancel</button>
+                <button class="btn-primary" id="updateStatusBtn">
+                    <i class="fas fa-check"></i> Update Status
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TOAST NOTIFICATION ========== -->
+    <div id="toast" class="toast">
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        // =============================================
+        // 1. STATE
+        // =============================================
+        let allOrders = [];
+        let filteredOrders = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+        // =============================================
+        // 2. LOAD ORDERS
+        // =============================================
+        async function loadOrders() {
+            try {
+                document.getElementById('loadingOrders').style.display = 'block';
+                document.getElementById('ordersBody').style.display = 'none';
+                document.getElementById('noOrders').style.display = 'none';
+
+                // Simulated API call - Replace with your actual API
+                const orders = await fetchSellerOrders();
+
+                allOrders = orders;
+                filteredOrders = [...allOrders];
+                
+                updateStats();
+                renderTable();
+                
+                document.getElementById('loadingOrders').style.display = 'none';
+
+                if (allOrders.length === 0) {
+                    document.getElementById('noOrders').style.display = 'block';
+                    document.getElementById('ordersBody').style.display = 'none';
+                } else {
+                    document.getElementById('ordersBody').style.display = 'table-row-group';
+                }} catch (error) {
+                console.error('Error loading orders:', error);
+                showToast('❌ Failed to load orders');
+                document.getElementById('loadingOrders').style.display = 'none';
+            }
+        }
+
+        // =============================================
+        // 3. SIMULATED API
+        // =============================================
+        function fetchSellerOrders() {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // Sample orders
+                    const sampleOrders = [
+                        {
+                            id: 'ORD-2024-001',
+                            customer: 'John Doe',
+                            customerEmail: 'john@email.com',
+                            items: [
+                                { name: 'Wireless Headphones', quantity: 2, price: 49.99 },
+                                { name: 'Phone Case', quantity: 1, price: 19.99 }
+                            ],
+                            subtotal: 119.97,
+                            shipping: 5.99,
+                            tax: 9.60,
+                            total: 135.56,
+                            commission: 10.84,
+                            status: 'pending',
+                            date: '2024-06-20T14:30:00',
+                            shippingAddress: '123 Main St, New York, NY 10001'
+                        },
+                        {
+                            id: 'ORD-2024-002',
+                            customer: 'Jane Smith',
+                            customerEmail: 'jane@email.com',
+                            items: [
+                                { name: 'Leather Wallet', quantity: 2, price: 29.99 }
+                            ],
+                            subtotal: 59.98,
+                            shipping: 4.99,
+                            tax: 4.80,
+                            total: 69.77,
+                            commission: 5.58,
+                            status: 'processing',
+                            date: '2024-06-19T10:15:00',
+                            shippingAddress: '456 Oak Ave, Los Angeles, CA 90001'
+                        },
+                        {
+                            id: 'ORD-2024-003',
+                            customer: 'Mike Johnson',
+                            customerEmail: 'mike@email.com',
+                            items: [
+                                { name: 'Smart Watch', quantity: 1, price: 199.99 }
+                            ],
+                            subtotal: 199.99,
+                            shipping: 0,
+                            tax: 16.00,
+                            total: 215.99,
+                            commission: 17.28,
+                            status: 'shipped',
+                            date: '2024-06-18T09:45:00',
+                            shippingAddress: '789 Pine Rd, Chicago, IL 60601'
+                        },
+                        {
+                            id: 'ORD-2024-004',
+                            customer: 'Sarah Williams',
+                            customerEmail: 'sarah@email.com',
+                            items: [
+                                { name: 'Wireless Earbuds', quantity: 1, price: 79.99 },
+                                { name: 'Charging Case', quantity: 1, price: 24.99 }
+                            ],
+                            subtotal: 104.98,
+                            shipping: 5.99,
+                            tax: 8.40,
+                            total: 119.37,
+                            commission: 9.55,
+                            status: 'delivered',
+                            date: '2024-06-17T16:20:00',
+                            shippingAddress: '321 Elm Blvd, Miami, FL 33101'},
+                        {
+                            id: 'ORD-2024-005',
+                            customer: 'David Brown',
+                            customerEmail: 'david@email.com',
+                            items: [
+                                { name: 'Fitness Tracker', quantity: 2, price: 89.99 }
+                            ],
+                            subtotal: 179.98,
+                            shipping: 7.99,
+                            tax: 14.40,
+                            total: 202.37,
+                            commission: 16.19,
+                            status: 'cancelled',
+                            date: '2024-06-16T11:00:00',
+                            shippingAddress: '654 Maple Dr, Seattle, WA 98101'
+                        }
+                    ];
+
+                    // Try to get orders from localStorage
+                    const stored = JSON.parse(localStorage.getItem('sellerOrders') || '[]');
+                    
+                    // Merge stored orders with samples (avoid duplicates)
+                    const merged = [...sampleOrders];
+                    stored.forEach(storedOrder => {
+                        if (!merged.find(m => m.id === storedOrder.id)) {
+                            merged.push(storedOrder);
+                        }
+                    });
+
+                    // Also check main orders storage
+                    const mainOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+                    mainOrders.forEach(order => {
+                        // Filter orders that belong to this seller
+                        if (order.sellerId === getSellerId()) {
+                            if (!merged.find(m => m.id === order.id)) {
+                                merged.push(order);
+                            }
+                        }
+                    });
+
+                    resolve(merged);
+                }, 800);
+            });
+        }
+
+        function getSellerId() {
+            const seller = JSON.parse(localStorage.getItem('seller') || '{}');
+            return seller.id || 'seller_001';
+        }
+
+        // =============================================
+        // 4. UPDATE STATS
+        // =============================================
+        function updateStats() {
+            const stats = {
+                pending: 0,
+                processing: 0,
+                shipped: 0,
+                delivered: 0,
+                cancelled: 0,
+                totalRevenue: 0
+            };
+
+            allOrders.forEach(order => {
+                stats[order.status] = (stats[order.status] || 0) + 1;
+                if (order.status !== 'cancelled') {
+                    stats.totalRevenue += order.total;
+                }
+            });
+
+            document.getElementById('pendingCount').textContent = stats.pending;
+            document.getElementById('processingCount').textContent = stats.processing;
+            document.getElementById('shippedCount').textContent = stats.shipped;
+            document.getElementById('deliveredCount').textContent = stats.delivered;
+            document.getElementById('cancelledCount').textContent = stats.cancelled;
+            document.getElementById('totalRevenue').textContent = `₦${stats.totalRevenue.toLocaleString()}`;
+        }
+
+        // =============================================
+        // 5. RENDER TABLE
+        // =============================================
+        function renderTable() {
+            const tbody = document.getElementById('ordersBody');
+            tbody.innerHTML = '';
+
+            // Apply filters
+            applyFilters();
+
+            // Pagination
+            const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageItems = filteredOrders.slice(start, end);},
+                        {
+                            id: 'ORD-2024-005',
+                            customer: 'David Brown',
+                            customerEmail: 'david@email.com',
+                            items: [
+                                { name: 'Fitness Tracker', quantity: 2, price: 89.99 }
+                            ],
+                            subtotal: 179.98,
+                            shipping: 7.99,
+                            tax: 14.40,
+                            total: 202.37,
+                            commission: 16.19,
+                            status: 'cancelled',
+                            date: '2024-06-16T11:00:00',
+                            shippingAddress: '654 Maple Dr, Seattle, WA 98101'
+                        }
+                    ];
+
+                    // Try to get orders from localStorage
+                    const stored = JSON.parse(localStorage.getItem('sellerOrders') || '[]');
+                    
+                    // Merge stored orders with samples (avoid duplicates)
+                    const merged = [...sampleOrders];
+                    stored.forEach(storedOrder => {
+                        if (!merged.find(m => m.id === storedOrder.id)) {
+                            merged.push(storedOrder);
+                        }
+                    });
+
+                    // Also check main orders storage
+                    const mainOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+                    mainOrders.forEach(order => {
+                        // Filter orders that belong to this seller
+                        if (order.sellerId === getSellerId()) {
+                            if (!merged.find(m => m.id === order.id)) {
+                                merged.push(order);
+                            }
+                        }
+                    });
+
+                    resolve(merged);
+                }, 800);
+            });
+        }
+
+        function getSellerId() {
+            const seller = JSON.parse(localStorage.getItem('seller') || '{}');
+            return seller.id || 'seller_001';
+        }
+
+        // =============================================
+        // 4. UPDATE STATS
+        // =============================================
+        function updateStats() {
+            const stats = {
+                pending: 0,
+                processing: 0,
+                shipped: 0,
+                delivered: 0,
+                cancelled: 0,
+                totalRevenue: 0
+            };
+
+            allOrders.forEach(order => {
+                stats[order.status] = (stats[order.status] || 0) + 1;
+                if (order.status !== 'cancelled') {
+                    stats.totalRevenue += order.total;
+                }
+            });
+
+            document.getElementById('pendingCount').textContent = stats.pending;
+            document.getElementById('processingCount').textContent = stats.processing;
+            document.getElementById('shippedCount').textContent = stats.shipped;
+            document.getElementById('deliveredCount').textContent = stats.delivered;
+            document.getElementById('cancelledCount').textContent = stats.cancelled;
+            document.getElementById('totalRevenue').textContent = `₦${stats.totalRevenue.toLocaleString()}`;
+        }
+
+        // =============================================
+        // 5. RENDER TABLE
+        // =============================================
+        function renderTable() {
+            const tbody = document.getElementById('ordersBody');
+            tbody.innerHTML = '';
+
+            // Apply filters
+            applyFilters();
+
+            // Pagination
+            const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageItems = filteredOrders.slice(start, end);if (pageItems.length === 0) {
+                document.getElementById('noOrders').style.display = 'block';
+                document.getElementById('ordersBody').style.display = 'none';
+                updatePagination(totalPages);
+                return;
+            }
+
+            document.getElementById('noOrders').style.display = 'none';
+            document.getElementById('ordersBody').style.display = 'table-row-group';
+
+            pageItems.forEach(order => {
+                const tr = document.createElement('tr');
+                const itemSummary = order.items.map(i => ${i.name} (${i.quantity}x)).join(', ');
+                
+                tr.innerHTML = 
+                    <td><span class="order-id">#${order.id}</span></td>
+                    <td>
+                        <div class="customer-info">
+                            <strong>${order.customer}</strong>
+                            <small>${order.customerEmail || ''}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="items-summary">
+                            <span title="${itemSummary}">
+                                ${order.items.length} item${order.items.length > 1 ? 's' : ''}
+                            </span>
+                            <small>${itemSummary.substring(0, 30)}${itemSummary.length > 30 ? '...' : ''}</small>
+                        </div>
+                    </td>
+                    <td class="price-cell">₦${order.total.toLocaleString()}</td>
+                    <td class="commission-cell">₦${(order.total * 0.08).toLocaleString()}</td>
+                    <td>${formatDate(order.date)}</td>
+                    <td>${getStatusBadge(order.status)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-action view-btn" data-id="${order.id}" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-action status-btn" data-id="${order.id}" title="Update Status">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                ;
+                tbody.appendChild(tr);
+            });
+
+            updatePagination(totalPages);
+
+            // Add event listeners
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    window.location.href = order-detail.html?id=${id};
+                });
+            });
+
+            document.querySelectorAll('.status-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    openStatusModal(id);
+                });
+            });
+        }
+
+        // =============================================
+        // 6. STATUS BADGE
+        // =============================================
+        function getStatusBadge(status) {
+            const classes = {
+                'pending': 'status-pending',
+                'processing': 'status-processing',
+                'shipped': 'status-shipped',
+                'delivered': 'status-delivered',
+                'cancelled': 'status-cancelled'
+            };
+            const icons = {
+                'pending': '<i class="fas fa-clock"></i>',
+                'processing': '<i class="fas fa-spinner"></i>',
+                'shipped': '<i class="fas fa-truck"></i>',
+                'delivered': '<i class="fas fa-check-circle"></i>',
+                'cancelled': '<i class="fas fa-times-circle"></i>'
+            };
+            return <span class="status-badge ${classes[status] || 'status-pending'}">
+                ${icons[status] || ''} ${status.charAt(0).toUpperCase() + status.slice(1)}
+            </span>;
+        }// =============================================
+        // 7. DATE FORMAT
+        // =============================================
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // =============================================
+        // 8. FILTERS
+        // =============================================
+        function applyFilters() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            filteredOrders = allOrders.filter(order => {
+                // Status filter
+                if (statusFilter !== 'all' && order.status !== statusFilter) {
+                    return false;
+                }
+
+                // Search filter
+                if (searchTerm) {
+                    const searchable = ${order.id} ${order.customer} ${order.customerEmail || ''}.toLowerCase();
+                    if (!searchable.includes(searchTerm)) {
+                        return false;
+                    }
+                }
+
+                // Date filter
+                if (dateFilter !== 'all') {
+                    const orderDate = new Date(order.date);
+                    const now = new Date();
+                    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    
+                    switch(dateFilter) {
+                        case 'today':
+                            if (orderDate < today) return false;
+                            break;
+                        case 'week':
+                            const weekAgo = new Date(today);
+                            weekAgo.setDate(weekAgo.getDate() - 7);
+                            if (orderDate < weekAgo) return false;
+                            break;
+                        case 'month':
+                            const monthAgo = new Date(today);
+                            monthAgo.setMonth(monthAgo.getMonth() - 1);
+                            if (orderDate < monthAgo) return false;
+                            break;
+                    }
+                }
+
+                return true;
+            });
+
+            // Reset to first page when filtering
+            currentPage = 1;
+        }
+
+        // =============================================
+        // 9. PAGINATION
+        // =============================================
+        function updatePagination(totalPages) {
+            document.getElementById('pageInfo').textContent = Page ${currentPage} of ${totalPages || 1};
+            document.getElementById('prevPage').disabled = currentPage <= 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+        }
+
+        document.getElementById('prevPage').addEventListener('click', function() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+                document.querySelector('.table-container').scrollTop = 0;
+            }
+        });
+
+        document.getElementById('nextPage').addEventListener('click', function() {
+            const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTable();
+                document.querySelector('.table-container').scrollTop = 0;
+            }
+        });
+
+        // =============================================// 10. FILTER EVENT LISTENERS
+        // =============================================
+        document.getElementById('statusFilter').addEventListener('change', renderTable);
+        document.getElementById('dateFilter').addEventListener('change', renderTable);
+        
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(renderTable, 300);
+        });
+
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+            loadOrders().then(() => {
+                this.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+                showToast('✅ Orders refreshed');
+            });
+        });
+
+        // =============================================
+        // 11. STATUS MODAL
+        // =============================================
+        let currentOrderId = null;
+
+        function openStatusModal(orderId) {
+            currentOrderId = orderId;
+            const order = allOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            document.getElementById('statusOrderId').textContent = orderId;
+            document.getElementById('statusCustomer').textContent = order.customer;
+            document.getElementById('newStatus').value = order.status;
+            document.getElementById('statusNote').value = '';
+            document.getElementById('statusModal').style.display = 'block';
+        }
+
+        document.getElementById('closeStatusModal').addEventListener('click', () => {
+            document.getElementById('statusModal').style.display = 'none';
+        });
+
+        document.getElementById('cancelStatus').addEventListener('click', () => {
+            document.getElementById('statusModal').style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('statusModal')) {
+                document.getElementById('statusModal').style.display = 'none';
+            }
+        });
+
+        document.getElementById('updateStatusBtn').addEventListener('click', async function() {
+            const newStatus = document.getElementById('newStatus').value;
+            const note = document.getElementById('statusNote').value;
+
+            if (!currentOrderId) return;
+
+            try {
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+
+                // Simulate API call
+                await updateOrderStatus(currentOrderId, newStatus, note);
+
+                showToast(✅ Order ${currentOrderId} updated to ${newStatus});
+                
+                // Reload orders
+                await loadOrders();
+                
+                document.getElementById('statusModal').style.display = 'none';
+
+            } catch (error) {
+                showToast('❌ Failed to update order');
+            } finally {
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-check"></i> Update Status';
+            }
+        });
+
+        function updateOrderStatus(orderId, status, note) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // Update in localStorage
+                    let orders = JSON.parse(localStorage.getItem('sellerOrders') || '[]');
+                    const index = orders.findIndex(o => o.id === orderId);
+                    
+                    if (index !== -1) {
+                        orders[index].status = status;
+                        if (note) {
+                            orders[index].statusNote = note;
+                        }
+                        orders[index].updatedAt = new Date().toISOString();
+                        localStorage.setItem('sellerOrders', JSON.stringify(orders));
+                    }// Also update main orders
+                    let mainOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+                    const mainIndex = mainOrders.findIndex(o => o.id === orderId);
+                    if (mainIndex !== -1) {
+                        mainOrders[mainIndex].status = status;
+                        localStorage.setItem('orders', JSON.stringify(mainOrders));
+                    }
+
+                    resolve({ success: true });
+                }, 1000);
+            });
+        }
+
+        // =============================================
+        // 12. EXPORT ORDERS
+        // =============================================
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            if (filteredOrders.length === 0) {
+                showToast('❌ No orders to export');
+                return;
+            }
+
+            // Create CSV
+            const headers = ['Order ID', 'Customer', 'Email', 'Items', 'Subtotal', 'Shipping', 'Tax', 'Total', 'Commission (8%)', 'Status', 'Date', 'Shipping Address'];
+            const rows = filteredOrders.map(order => [
+                order.id,
+                order.customer,
+                order.customerEmail || '',
+                order.items.map(i => ${i.name} (${i.quantity})).join('; '),
+                order.subtotal.toFixed(2),
+                order.shipping.toFixed(2),
+                order.tax.toFixed(2),
+                order.total.toFixed(2),
+                (order.total * 0.08).toFixed(2),
+                order.status,
+                new Date(order.date).toLocaleString(),
+                order.shippingAddress || ''
+            ]);
+
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            
+            // Download
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = orders_${new Date().toISOString().split('T')[0]}.csv;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showToast('✅ Orders exported successfully!');
+        });
+
+        // =============================================
+        // 13. TOAST NOTIFICATION
+        // =============================================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // =============================================
+        // 14. LOAD SELLER NAME & INIT
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if seller is logged in
+            const seller = JSON.parse(localStorage.getItem('seller') || 'null');
+            if (!seller) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('sellerName').textContent = seller.name || 'Seller';
+            loadOrders();
+        });
+
+        // =============================================
+        // 15. LOGOUT
+        // =============================================
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+    </script>
+
+    <!-- ========== CSS STYLES ========== -->
+    <style>
+        /* ===== RESET & BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #F3F4F6; }/* ===== SIDEBAR ===== */
+        .seller-layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: #1E293B;
+            color: #fff;
+            padding: 20px 0;
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        .sidebar-brand { padding: 0 24px 30px 24px; border-bottom: 1px solid #334155; }
+        .sidebar-brand h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand h2 i { color: #818CF8; }
+        .seller-name { font-size: 14px; color: #94A3B8; margin-top: 5px; }
+        .sidebar-nav { padding: 20px 12px; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+        .sidebar-nav a:hover { background: #334155; color: #fff; }
+        .sidebar-nav a.active { background: #4F46E5; color: #fff; }
+        .sidebar-nav a i { width: 20px; text-align: center; }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px 40px;
+            width: 100%;
+            min-height: 100vh;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+        .page-header h1 { font-size: 28px; color: #1E293B; }
+        .subtitle { color: #6B7280; font-size: 14px; margin-top: 4px; }
+
+        /* ===== STATS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #fff;
+            padding: 16px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .stat-card.total-card { background: #4F46E5; color: #fff; }
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .stat-info h3 { font-size: 22px; font-weight: 700; }
+        .stat-info p { font-size: 13px; color: #6B7280; margin-top: 2px; }
+        .total-card .stat-info p { color: #E0E7FF; }
+
+        /* ===== FILTERS ===== */
+        .filters-section {
+            background: #fff;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #F3F4F6;
+            border-radius: 8px;
+            padding: 0 12px;
+            flex: 1;
+            min-width: 200px;
+        }
+        .search-box i { color: #9CA3AF; }
+        .search-box input {
+            border: none;background: transparent;
+            padding: 10px 12px;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+        }
+        .filter-options {
+            display: flex;
+            gap: 10px;
+        }
+        .filter-options select {
+            padding: 10px 14px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            cursor: pointer;
+        }
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ===== TABLE ===== */
+        .orders-table-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .orders-table th {
+            text-align: left;
+            padding: 12px 14px;
+            background: #F8FAFC;

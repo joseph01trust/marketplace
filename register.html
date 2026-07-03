@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - MarketLink</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { background: #f5f7fb; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .card { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); width: 400px; max-width: 90%; }
+        h2 { margin-bottom: 24px; color: #1a1a2e; }
+        label { font-weight: 600; font-size: 14px; display: block; margin: 12px 0 4px; color: #333; }
+        input, select { width: 100%; padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; outline: none; transition: 0.2s; }
+        input:focus, select:focus { border-color: #4361ee; }
+        button { width: 100%; padding: 14px; background: #4361ee; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 20px; transition: 0.2s; }
+        button:hover { background: #3a56d4; }
+        #message { font-size: 14px; margin-top: 12px; display: none; }
+        .login-link { text-align: center; margin-top: 16px; font-size: 14px; }
+        .login-link a { color: #4361ee; text-decoration: none; font-weight: 600; }
+        .toast { position: fixed; bottom: 30px; right: 30px; background: #1a1a2e; color: white; padding: 14px 28px; border-radius: 12px; opacity: 0; transition: 0.3s; z-index: 999; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>📝 Create Account</h2>
+    <form id="registerForm">
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="John Doe" required />
+
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="john@example.com" required />
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Min 6 characters" required minlength="6" />
+
+        <label>I want to:</label>
+        <select id="role">
+            <option value="buyer">🛒 Buy products</option>
+            <option value="seller">📦 Sell products</option>
+        </select>
+
+        <button type="submit">Create Account</button>
+        <div id="message"></div>
+    </form>
+    <div class="login-link">Already have an account? <a href="login.html">Login here</a></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+    const API_BASE = 'https://marketlink-backend-production.up.railway.app/api';
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show';
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.className = 'toast', 3000);
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById('message');
+        msg.style.display = 'none';
+
+        const payload = {
+            name: document.getElementById('name').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+            role: document.getElementById('role').value
+        };
+
+        try {
+            const res = await fetch(API_BASE + '/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                msg.style.color = '#2ecc71';
+                msg.textContent = '✅ ' + data.message;
+                msg.style.display = 'block';
+                showToast('✅ Registration successful! Redirecting...');
+                setTimeout(() => {
+                    // Redirect based on role
+                    if (data.user.role === 'seller') {
+                        window.location.href = 'seller-dashboard.html';
+                    } else {
+                        window.location.href = 'homepage.html';
+                    }
+                }, 1500);
+            } else {
+                msg.style.color = '#ef233c';
+                msg.textContent = '❌ ' + (data.message || 'Registration failed');
+                msg.style.display = 'block';
+            }
+        } catch (err) {
+            msg.style.color = '#ef233c';
+            msg.textContent = '❌ Cannot reach server. Make sure the backend is running.';
+            msg.style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>

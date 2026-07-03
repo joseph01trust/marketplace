@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarketLink - Product Details</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f8f9fa;
+    }
+    .navbar {
+      background: #00b4d8;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-size: 24px; font-weight: bold; }
+    .nav-links a { color: white; margin-left: 20px; text-decoration: none; }
+
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 40px;
+    }
+    .product-image {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .product-image img {
+      width: 100%;
+      border-radius: 12px;
+      max-height: 500px;
+      object-fit: contain;
+    }
+    .product-info {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      height: fit-content;
+    }
+    .price {
+      font-size: 32px;
+      color: #00b4d8;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+    .description {
+      line-height: 1.7;
+      color: #444;
+      margin: 20px 0;
+    }
+    button {
+      width: 100%;
+      padding: 16px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 17px;
+      cursor: pointer;
+    }
+    .buy-btn {
+      background: #00b4d8;
+      color: white;
+    }
+    .buy-btn:hover { background: #0077b6; }
+    .cart-btn {
+      background: #fff;
+      color: #00b4d8;
+      border: 2px solid #00b4d8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="logo">MarketLink</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="marketplace.html">Marketplace</a>
+      <a href="dashboard.html">Sell</a>
+      <a href="login.html">Account</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Left: Image -->
+    <div class="product-image">
+      <img id="mainImage" src="https://via.placeholder.com/600x500/00b4d8/ffffff?text=Product+Image" alt="Product">
+    </div>
+
+    <!-- Right: Details -->
+    <div class="product-info">
+      <h1 id="productTitle">iPhone 13 Pro Max</h1>
+      <div class="price" id="productPrice">₦450,000</div>
+      
+      <p style="color:#28a745; font-weight:bold;">✅ In Stock • Free Delivery in Lagos</p>
+      
+      <div class="description" id="productDesc">
+        Excellent condition iPhone 13 Pro Max. 256GB storage, Pacific Blue. 
+        Battery health 92%. Comes with original charger and box.
+      </div>
+
+      <button class="buy-btn" onclick="buyNow()">Buy Now</button>
+      <button class="cart-btn" onclick="addToCart()">Add to Cart</button>
+
+      <div style="margin-top:30px; padding-top:20px; border-top:1px solid #eee;">
+        <strong>Seller:</strong> TechHub Nigeria<br>
+        <strong>Commission:</strong> Only 8% (included)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Get product ID from URL (e.g., product-detail.html?id=1)
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get('id') || 1;
+
+    // Sample product data (in real app, fetch from backend)
+    const products = {
+      1: {
+        title: "iPhone 13 Pro Max",
+        price: 450000,
+        desc: "Excellent condition iPhone 13 Pro Max. 256GB storage, Pacific Blue. Battery health 92%. Comes with original charger and box.",
+        img: "https://via.placeholder.com/600x500/00b4d8/ffffff?text=iPhone+13+Pro"
+      },
+      2: {
+        title: "Nike Air Force 1",
+        price: 45000,
+        desc: "Brand new Nike Air Force 1 sneakers. Size 43. Perfect for daily wear.",
+        img: "https://via.placeholder.com/600x500/0077b6/ffffff?text=Nike+AF1"
+      }
+    };
+
+    const product = products[productId] || products[1];document.getElementById('productTitle').textContent = product.title;
+    document.getElementById('productPrice').textContent = ₦${product.price.toLocaleString()};
+    document.getElementById('productDesc').textContent = product.desc;
+    document.getElementById('mainImage').src = product.img;
+
+    function buyNow() {
+      alert("✅ Proceeding to checkout... (Checkout page next!)");
+      // window.location.href = 'checkout.html';
+    }
+
+    function addToCart(): void
+    function addToCart() {
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  
+  const item = {
+    id: Date.now(),
+    title: document.getElementById('productTitle').textContent,
+    price: parseInt(document.getElementById('productPrice').textContent.replace(/[^0-9]/g,'')),
+    img: document.getElementById('mainImage').src
+  };
+  
+  cart.push(item);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  alert("✅ Added to cart!");
+}
+    }
+  </script>
+</body>
+</html>

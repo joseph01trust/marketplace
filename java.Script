@@ -1,0 +1,109 @@
+let products = JSON.parse(localStorage.getItem('products')) || [
+    { id: 1, name: "Wireless Headphones", price: 89.99, img: "https://picsum.photos/id/60/300/200", seller: "Demo Seller" }
+];
+
+let cart = [];
+let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+
+// Render products for buyers
+function renderProducts(containerId = 'product-grid') {
+    const grid = document.getElementById(containerId) || document.getElementById('product-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    products.forEach(product => {
+        const div = document.createElement('div');
+        div.className = 'product-card card';
+        div.innerHTML = 
+            <img src="${product.img || 'https://picsum.photos/id/180/300/200'}" style="width:100%;height:200px;object-fit:cover;">
+            <h3>${product.name}</h3>
+            <p>\[ {product.price} • ${product.seller || 'Seller'}</p>
+            <button onclick="addToCart(${product.id})" class="btn btn-primary">Add to Cart</button>
+        ;
+        grid.appendChild(div);
+    });
+}
+
+function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    if (product) {
+        cart.push(product);
+        alert(${product.name} added to cart!);
+    }
+}
+
+function renderCart() {
+    const container = document.getElementById('cart-items');
+    if (!container) return;
+    container.innerHTML = '';
+    let total = 0;
+    cart.forEach((item, i) => {
+        total += item.price;
+        container.innerHTML += <div class="card" style="margin:10px 0;">
+            <p>${item.name} — \]{item.price}</p>
+            <button onclick="removeFromCart(${i})">Remove</button>
+        </div>;
+    });
+    if (cart.length) container.innerHTML += <p><strong>Total: \[ {total.toFixed(2)}</strong></p>;
+}
+
+function removeFromCart(i) {
+    cart.splice(i, 1);
+    renderCart();
+}
+
+function checkout() {
+    if (!cart.length) return alert("Cart empty!");
+    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    alert(✅ Checkout Successful!\nTotal: \]{total.toFixed(2)}\nPlatform fee: 8% (deducted from sellers));
+    cart = [];
+    renderCart();
+}
+
+function addProduct(e) {
+    e.preventDefault();
+    const name = document.getElementById('prod-name').value;
+    const price = parseFloat(document.getElementById('prod-price').value);
+    const desc = document.getElementById('prod-desc').value;
+    const img = document.getElementById('prod-image').value;
+
+    const newProduct = {
+        id: Date.now(),
+        name: name,
+        price: price,
+        desc: desc,
+        img: img || 'https://picsum.photos/id/180/300/200',
+        seller: currentUser ? currentUser.name : "New Seller"
+    };
+
+    products.push(newProduct);
+    localStorage.setItem('products', JSON.stringify(products));
+
+    alert("✅ Product uploaded successfully! Buyers can now see it.");
+    e.target.reset();
+    renderProducts('product-grid-buyer');
+    renderProducts();
+}
+
+// Page & Tab functions
+function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById(page);
+    if (target) target.classList.add('active');
+    if (page === 'buyer') renderProducts('product-grid-buyer');
+}
+
+function switchBuyerTab(n) {
+    document.querySelectorAll('#buyer .tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('buyer-tab-' + n).classList.add('active');
+    if (n === 1) renderCart();
+}
+
+function switchSellerTab(n) {
+    document.querySelectorAll('#seller .tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('seller-tab-' + n).classList.add('active');
+}
+
+window.onload = () => {
+    renderProducts();
+    renderProducts('product-grid-buyer');
+};

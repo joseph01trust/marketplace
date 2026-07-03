@@ -1,0 +1,101 @@
+// ============================================
+// STORE RESPONSIVENESS METRICS
+// Paste this in your main JS file or <head>
+// ============================================
+
+(function trackResponsiveness() {
+    // 1. First Paint (when content starts showing)
+    if (performance.getEntriesByType('paint')) {
+        const paint = performance.getEntriesByType('paint');
+        paint.forEach(entry => {
+            if (entry.name === 'first-paint') {
+                console.log(🎨 First Paint: ${entry.startTime.toFixed(0)}ms);
+            }
+            if (entry.name === 'first-contentful-paint') {
+                console.log(📄 Content Paint: ${entry.startTime.toFixed(0)}ms);
+            }
+        });
+    }
+
+    // 2. Page Load Complete
+    window.addEventListener('load', () => {
+        const loadTime = performance.now();
+        console.log(✅ Page Fully Loaded: ${loadTime.toFixed(0)}ms);
+        
+        // Send to your analytics (Google Analytics, etc.)
+        if (window.gtag) {
+            gtag('event', 'page_performance', {
+                'load_time': Math.round(loadTime),
+                'page': window.location.pathname
+            });
+        }
+    });
+
+    // 3. Time to Interactive (when page responds to clicks)
+    if (performance.getEntriesByType('navigation')) {
+        const nav = performance.getEntriesByType('navigation')[0];
+        console.log(🖱️ Time to Interactive: ${(nav.domInteractive).toFixed(0)}ms);
+        console.log(📦 DOM Ready: ${(nav.domContentLoadedEventEnd).toFixed(0)}ms);
+    }
+
+    // 4. Largest Contentful Paint (biggest element)
+    if (window.LargestContentfulPaint) {
+        new PerformanceObserver((list) => {
+            const entries = list.getEntries();
+            const lastEntry = entries[entries.length - 1];
+            console.log(🖼️ Largest Content: ${lastEntry.startTime.toFixed(0)}ms);
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+    }
+
+    // 5. Check for slow interactions (clicks, scrolls)
+    let slowInteractions = [];
+    if (window.PerformanceObserver) {
+        const obs = new PerformanceObserver((list) => {
+            list.getEntries().forEach(entry => {
+                if (entry.duration > 100) { // Slower than 100ms
+                    slowInteractions.push({
+                        type: entry.name,
+                        duration: Math.round(entry.duration),
+                        time: new Date().toISOString()
+                    });
+                    console.warn(⚠️ Slow Interaction: ${entry.name} took ${Math.round(entry.duration)}ms);
+                }
+            });
+        });
+        obs.observe({ type: 'event', buffered: true });
+    }
+
+    // 6. Display summary after 5 seconds
+    setTimeout(() => {
+        console.log('📊 === RESPONSIVENESS SUMMARY ===');
+        console.log(🔄 Slow Interactions: ${slowInteractions.length});
+        if (slowInteractions.length > 0) {
+            console.table(slowInteractions.slice(0, 5));
+        }
+        console.log('💡 Good: < 100ms | 🟡 OK: 100-300ms | 🔴 Bad: > 300ms');
+    }, 5000);
+
+})();// Track Add to Cart responsiveness
+document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.add-to-cart, .buy-now, [type="submit"]');
+    if (btn) {
+        const start = performance.now();
+        btn.addEventListener('click', function handler() {
+            const delay = performance.now() - start;
+            if (delay > 200) {
+                console.warn(🛒 Add to Cart delayed: ${Math.round(delay)}ms);
+            }
+        }, { once: true });
+    }
+});
+
+// Track Search responsiveness
+document.querySelector('input[type="search"]')?.addEventListener('input', function(e) {
+    const start = performance.now();
+    this.addEventListener('input', function handler() {
+        const delay = performance.now() - start;
+        if (delay > 100) {
+            console.warn(🔍 Search lag: ${Math.round(delay)}ms);
+        }
+    }, { once: true });
+});

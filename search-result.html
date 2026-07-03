@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Results - MyStore</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+
+  <!-- Top Navigation -->
+  <nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <h1 class="text-2xl font-bold text-blue-600">MyStore</h1>
+      </div>
+      
+      <div class="flex-1 max-w-xl mx-8">
+        <div class="relative">
+          <input type="text" id="searchInput" 
+                 class="w-full border border-gray-300 rounded-full pl-12 py-3 focus:outline-none focus:border-blue-500"
+                 placeholder="Search products..." value="Wireless Headphones">
+          <i class="fa-solid fa-magnifying-glass absolute left-5 top-4 text-gray-400"></i>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <a href="seller-product.html" class="text-gray-700 hover:text-blue-600">Seller</a>
+        <a href="#" class="text-gray-700 hover:text-blue-600">Cart</a>
+        <a href="profile.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="flex justify-between items-center mb-8">
+      <h2 class="text-3xl font-semibold">
+        Search Results for <span class="text-blue-600">"Wireless Headphones"</span>
+      </h2>
+      <p class="text-gray-600">248 results</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex gap-8">
+      <!-- Sidebar Filters -->
+      <div class="w-64 hidden lg:block">
+        <div class="bg-white rounded-2xl p-6 sticky top-24">
+          <h3 class="font-semibold mb-4">Filters</h3>
+          
+          <div

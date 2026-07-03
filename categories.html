@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories - MyStore</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+
+  <!-- Top Navigation -->
+  <nav class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-blue-600">MyStore</h1>
+      <div class="flex items-center gap-8">
+        <a href="search-result.html" class="text-gray-700 hover:text-blue-600">Shop</a>
+        <a href="categories.html" class="text-blue-600 font-medium">Categories</a>
+        <a href="#" class="text-gray-700 hover:text-blue-600">Deals</a>
+        <a href="profile.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-medium">JD</div>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto px-6 py-12">
+    <h1 class="text-4xl font-bold mb-4">Browse Categories</h1>
+    <p class="text-gray-600 mb-10">Find exactly what you're looking for</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <!-- Category Card -->
+      <a href="search-result.html" class="group">
+        <div class="bg-white rounded-3xl overflow-hidden shadow hover:shadow-xl transition-all duration-300">
+          <div class="h-64 bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+            <span class="text-7xl">🎧</span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-semibold text-xl">Electronics</h3>
+            <p class="text-gray-500 text-sm mt-1">1,284 products</p>
+          </div>
+        </div>
+      </a>
+
+      <a href="search-result.html" class="group">
+        <div class="bg-white rounded-3xl overflow-hidden shadow hover:shadow-xl transition-all duration-300">
+          <div class="h-64 bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center">
+            <span class="text-7xl">👟</span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-semibold text-xl">Fashion</h3>
+            <p class="text-gray-500 text-sm mt-1">892 products</p>
+          </div>
+        </div>
+      </a>
+
+      <a href="search-result.html" class="group">
+        <div class="bg-white rounded-3xl overflow-hidden shadow hover:shadow-xl transition-all duration-300">
+          <div class="h-64 bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
+            <span class="text-7xl">🍳</span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-semibold text-xl">Home & Kitchen</h3>
+            <p class="text-gray-500 text-sm mt-1">654 products</p>
+          </div>
+        </div>
+      </a>
+
+      <a href="search-result.html" class="group">
+        <div class="bg-white rounded-3xl overflow-hidden shadow hover:shadow-xl transition-all duration-300">
+          <div class="h-64 bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
+            <span class="text-7xl">💄</span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-semibold text-xl">Beauty</h3>
+            <p class="text-gray-500 text-sm mt-1">432 products</p>
+          </div>
+        </div>
+      </a>
+
+      <!-- Add more categories as needed -->
+    </div>
+  </div>
+
+</body>
+</html>

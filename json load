@@ -1,0 +1,40 @@
+{
+  // Exclude heavy folders from scanning
+  "files.watcherExclude": {
+    "/node_modules/": true,
+    "/vendor/": true,
+    "/cache/": true,
+    "/logs/": true,
+    "/storage/": true,
+    "/tmp/": true,
+    "/dist/": true,
+    "/build/": true
+  },
+  
+  // Exclude from search
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/vendor": true,
+    "**/cache": true,
+    "**/logs": true,
+    "**/storage": true,
+    "**/*.min.js": true,
+    "**/*.min.css": true
+  },
+  
+  // Limit file watching for large projects
+  "files.maxMemoryForFiles": 128,
+  
+  // Disable auto-save on large files
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  
+  // Optimize IntelliSense
+  "editor.suggest.maxSuggestions": 50,
+  "editor.suggest.preview": false,
+  
+  // Git performance
+  "git.enabled": true,
+  "git.autoRepositoryDetection": true,
+  "git.detectSubmodules": false
+}

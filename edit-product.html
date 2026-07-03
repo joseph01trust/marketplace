@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Edit Product - Seller Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+    <div class="seller-layout">
+        <!-- ========== SIDEBAR ========== -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h2><i class="fas fa-store"></i> MyStore</h2>
+                <p class="seller-name">Welcome, <span id="sellerName">Seller</span></p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="seller-dashboard.html"><i class="fas fa-chart-pie"></i> Overview</a>
+                <a href="add-product.html"><i class="fas fa-plus-circle"></i> Add Product</a>
+                <a href="seller-products.html" class="active"><i class="fas fa-box"></i> My Products</a>
+                <a href="seller-orders.html"><i class="fas fa-truck"></i> Orders</a>
+                <a href="payout-history.html"><i class="fas fa-wallet"></i> Payouts</a>
+                <a href="seller-settings.html"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- ========== MAIN CONTENT ========== -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="page-header">
+                <div>
+                    <h1><i class="fas fa-edit"></i> Edit Product</h1>
+                    <p class="breadcrumb">
+                        <a href="seller-dashboard.html">Dashboard</a> / 
+                        <a href="seller-products.html">My Products</a> / 
+                        Edit Product
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <a href="seller-products.html" class="btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Products
+                    </a>
+                </div>
+            </header>
+
+            <!-- ====== PRODUCT FORM ====== -->
+            <section class="product-form-section">
+                <form id="productForm" class="product-form" enctype="multipart/form-data">
+                    
+                    <!-- Product ID (hidden) -->
+                    <input type="hidden" id="productId" name="productId" value="" />
+
+                    <!-- Product Name -->
+                    <div class="form-group">
+                        <label for="productName">Product Name <span class="required">*</span></label>
+                        <input type="text" id="productName" name="productName" 
+                               placeholder="e.g., Wireless Bluetooth Headphones" required />
+                    </div>
+
+                    <!-- Category & Price Row -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category">Category <span class="required">*</span></label>
+                            <select id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="electronics">Electronics</option>
+                                <option value="fashion">Fashion</option>
+                                <option value="home">Home & Living</option>
+                                <option value="beauty">Beauty & Health</option>
+                                <option value="sports">Sports & Outdoors</option>
+                                <option value="toys">Toys & Games</option><option value="books">Books</option>
+                                <option value="automotive">Automotive</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="price">Price ($) <span class="required">*</span></label>
+                            <input type="number" id="price" name="price" 
+                                   placeholder="0.00" step="0.01" min="0" required />
+                        </div>
+                    </div>
+
+                    <!-- Stock & Discount Row -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stock">Stock Quantity <span class="required">*</span></label>
+                            <input type="number" id="stock" name="stock" 
+                                   placeholder="10" min="0" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="discount">Discount (%)</label>
+                            <input type="number" id="discount" name="discount" 
+                                   placeholder="0" min="0" max="100" />
+                            <small>Optional: Enter discount percentage</small>
+                        </div>
+                    </div>
+
+                    <!-- Product Description -->
+                    <div class="form-group">
+                        <label for="description">Description <span class="required">*</span></label>
+                        <textarea id="description" name="description" rows="5" 
+                                  placeholder="Describe your product in detail..." required></textarea>
+                    </div>
+
+                    <!-- Product Status -->
+                    <div class="form-group">
+                        <label for="status">Product Status</label>
+                        <select id="status" name="status">
+                            <option value="active">Active (Visible on Store)</option>
+                            <option value="inactive">Inactive (Hidden from Store)</option>
+                            <option value="out_of_stock">Out of Stock</option>
+                        </select>
+                    </div>
+
+                    <!-- Current Images -->
+                    <div class="form-group">
+                        <label>Current Images</label>
+                        <div id="currentImages" class="current-images">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+
+                    <!-- New Images Upload -->
+                    <div class="form-group">
+                        <label for="productImages">Upload New Images</label>
+                        <div class="image-upload-area" id="imageUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop new images here or click to browse</p>
+                            <input type="file" id="productImages" name="productImages" 
+                                   accept="image/*" multiple />
+                        </div>
+                        <div id="imagePreview" class="image-preview"></div>
+                        <small>Upload up to 5 images (JPEG, PNG, WebP). Existing images will be kept.</small>
+                    </div>
+
+                    <!-- Additional Options -->
+                    <div class="form-group">
+                        <label>Product Options</label>
+                        <div class="options-group">
+                            <label class="checkbox-label"><input type="checkbox" name="featured" id="featured" /> 
+                                <span>Featured Product</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="freeShipping" id="freeShipping" /> 
+                                <span>Free Shipping</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Commission Info (Auto-calculated) -->
+                    <div class="commission-info">
+                        <div class="info-card">
+                            <i class="fas fa-percentage"></i>
+                            <div>
+                                <h4>Platform Commission: <strong>8%</strong></h4>
+                                <p id="commissionPreview">You'll receive <strong>$0.00</strong> per sale</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Last Updated -->
+                    <div class="form-group" id="lastUpdated" style="display:none;">
+                        <small style="color:#6B7280;">
+                            Last updated: <span id="lastUpdatedDate"></span>
+                        </small>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="button" class="btn-danger" id="deleteBtn">
+                            <i class="fas fa-trash"></i> Delete Product
+                        </button>
+                        <div class="action-right">
+                            <button type="button" class="btn-secondary" onclick="window.location.href='seller-products.html'">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn-primary" id="submitBtn">
+                                <i class="fas fa-spinner fa-spin" id="loadingIcon" style="display:none;"></i>
+                                <span id="submitText">Update Product</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========== DELETE CONFIRMATION MODAL ========== -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle" style="color:#EF4444;"></i> Delete Product</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteProductName"></strong>?</p>
+                <p style="color:#EF4444; font-size:14px; margin-top:10px;">
+                    <i class="fas fa-warning"></i> This action cannot be undone!
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelDelete">Cancel</button>
+                <button class="btn-danger" id="confirmDelete">
+                    <i class="fas fa-trash"></i> Yes, Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TOAST NOTIFICATION ========== -->
+    <div id="toast" class="toast">
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        // =============================================
+        // 1. GET PRODUCT ID FROM URL
+        // =============================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+
+        if (!productId) {
+            showToast('❌ No product selected!');
+            setTimeout(() => {
+                window.location.href = 'seller-products.html';
+            }, 2000);
+        }// =============================================
+        // 2. LOAD PRODUCT DATA
+        // =============================================
+        async function loadProduct() {
+            try {
+                // SIMULATED API CALL - Replace with your actual API
+                const product = await getProductById(productId);
+                
+                if (!product) {
+                    showToast('❌ Product not found!');
+                    setTimeout(() => {
+                        window.location.href = 'seller-products.html';
+                    }, 2000);
+                    return;
+                }
+
+                // Populate form fields
+                document.getElementById('productId').value = product.id;
+                document.getElementById('productName').value = product.name;
+                document.getElementById('category').value = product.category;
+                document.getElementById('price').value = product.price;
+                document.getElementById('stock').value = product.stock;
+                document.getElementById('discount').value = product.discount || 0;
+                document.getElementById('description').value = product.description;
+                document.getElementById('status').value = product.status || 'active';
+                
+                if (product.featured) {
+                    document.getElementById('featured').checked = true;
+                }
+                if (product.freeShipping) {
+                    document.getElementById('freeShipping').checked = true;
+                }
+
+                // Update commission preview
+                updateCommission(product.price);
+
+                // Show current images
+                displayCurrentImages(product.images || []);
+
+                // Show last updated
+                if (product.updatedAt) {
+                    document.getElementById('lastUpdated').style.display = 'block';
+                    document.getElementById('lastUpdatedDate').textContent = 
+                        new Date(product.updatedAt).toLocaleString();
+                }
+
+                // Set delete product name
+                document.getElementById('deleteProductName').textContent = product.name;
+
+            } catch (error) {
+                console.error('Error loading product:', error);
+                showToast('❌ Failed to load product data');
+            }
+        }
+
+        // =============================================
+        // 3. SIMULATED API FUNCTIONS
+        // =============================================
+        // Replace these with your actual API calls
+
+        function getProductById(id) {
+            // Simulate API delay
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // Sample product data - In real app, fetch from server
+                    const products = JSON.parse(localStorage.getItem('sellerProducts') || '[]');
+                    const product = products.find(p => p.id === id);
+                    
+                    if (!product) {
+                        // Return sample data if not found in localStorage
+                        resolve({
+                            id: id,
+                            name: 'Wireless Bluetooth Headphones',
+                            category: 'electronics',
+                            price: 49.99,
+                            stock: 25,
+                            discount: 10,
+                            description: 'Premium noise-cancelling headphones with 30-hour battery life and comfortable over-ear design.',
+                            status: 'active',
+                            featured: true,
+                            freeShipping: true,
+                            images: [
+                                'https://via.placeholder.com/200x200/4F46E5/FFFFFF?text=Product+1','https://via.placeholder.com/200x200/818CF8/FFFFFF?text=Product+2'
+                            ],
+                            updatedAt: new Date().toISOString()
+                        });
+                    }
+                    resolve(product);
+                }, 800);
+            });
+        }
+
+        function updateProductAPI(productData) {
+            // Simulate API update
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // Update localStorage
+                    let products = JSON.parse(localStorage.getItem('sellerProducts') || '[]');
+                    const index = products.findIndex(p => p.id === productData.id);
+                    
+                    if (index !== -1) {
+                        products[index] = { ...products[index], ...productData, updatedAt: new Date().toISOString() };
+                        localStorage.setItem('sellerProducts', JSON.stringify(products));
+                    }
+                    
+                    resolve({ success: true, product: productData });
+                }, 1500);
+            });
+        }
+
+        function deleteProductAPI(id) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    let products = JSON.parse(localStorage.getItem('sellerProducts') || '[]');
+                    products = products.filter(p => p.id !== id);
+                    localStorage.setItem('sellerProducts', JSON.stringify(products));
+                    resolve({ success: true });
+                }, 1500);
+            });
+        }
+
+        // =============================================
+        // 4. DISPLAY CURRENT IMAGES
+        // =============================================
+        function displayCurrentImages(images) {
+            const container = document.getElementById('currentImages');
+            container.innerHTML = '';
+            
+            if (!images || images.length === 0) {
+                container.innerHTML = '<p style="color:#6B7280;">No images uploaded</p>';
+                return;
+            }
+
+            images.forEach((img, index) => {
+                const div = document.createElement('div');
+                div.className = 'current-image-item';
+                div.innerHTML = 
+                    <img src="${img}" alt="Product ${index+1}" />
+                    <button type="button" class="remove-current-image" data-index="${index}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                ;
+                container.appendChild(div);
+            });
+
+            // Add remove functionality
+            document.querySelectorAll('.remove-current-image').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.index);
+                    removeImage(index);
+                });
+            });
+        }
+
+        // =============================================
+        // 5. REMOVE IMAGE (current)
+        // =============================================
+        let imagesToRemove = [];
+
+        function removeImage(index) {
+            // In real app, you'd make an API call to delete the image
+            // For now, just remove from UI
+            const items = document.querySelectorAll('.current-image-item');
+            if (items[index]) {
+                items[index].style.display = 'none';
+                imagesToRemove.push(index);
+                showToast('Image marked for removal');
+            }
+        }
+
+        // =============================================
+        // 6. IMAGE UPLOAD PREVIEW (new images)
+        // =============================================
+        const uploadArea = document.getElementById('imageUploadArea');
+        const fileInput = document.getElementById('productImages');
+        const previewContainer = document.getElementById('imagePreview');
+
+        uploadArea.addEventListener('click', () => fileInput.click());uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#4F46E5';
+            uploadArea.style.background = '#EEF2FF';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#D1D5DB';
+            uploadArea.style.background = '#F9FAFB';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#D1D5DB';
+            uploadArea.style.background = '#F9FAFB';
+            const files = e.dataTransfer.files;
+            fileInput.files = files;
+            previewNewImages(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            previewNewImages(e.target.files);
+        });
+
+        function previewNewImages(files) {
+            previewContainer.innerHTML = '';
+            if (files.length > 5) {
+                alert('You can upload maximum 5 images.');
+                fileInput.value = '';
+                return;
+            }
+            Array.from(files).forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = 
+                        <img src="${e.target.result}" alt="New ${index+1}" />
+                        <button type="button" class="remove-image" data-index="${index}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    ;
+                    previewContainer.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.querySelectorAll('.remove-image').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.parentElement.remove();
+                    fileInput.value = '';
+                });
+            });
+        }
+
+        // =============================================
+        // 7. COMMISSION PREVIEW
+        // =============================================
+        const priceInput = document.getElementById('price');
+        const commissionPreview = document.getElementById('commissionPreview');
+
+        priceInput.addEventListener('input', function() {
+            updateCommission(this.value);
+        });
+
+        function updateCommission(price) {
+            const p = parseFloat(price) || 0;
+            const commission = p * 0.08;
+            const sellerEarns = p - commission;
+            commissionPreview.innerHTML = 
+                `You'll receive <strong>₦${sellerEarns.toLocaleString()}</strong> per sale 
+                (after 8% commission: <strong>₦${commission.toLocaleString()}</strong>)`;
+        }
+
+        // =============================================
+        // 8. FORM SUBMISSION
+        // =============================================
+        const form = document.getElementById('productForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingIcon = document.getElementById('loadingIcon');
+        const submitText = document.getElementById('submitText');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Validate required fields
+            const required = ['productName', 'category', 'price', 'stock', 'description'];
+            let valid = true;
+            required.forEach(field => {
+                const el = document.getElementById(field);
+                if (!el.value.trim()) {
+                    el.style.borderColor = '#EF4444';
+                    valid = false;
+                } else {
+                    el.style.borderColor = '#E5E7EB';
+                }
+            });
+
+            if (!valid) {
+                showToast('❌ Please fill in all required fields');
+                return;
+            }// Show loading state
+            loadingIcon.style.display = 'inline-block';
+            submitText.textContent = 'Updating...';
+            submitBtn.disabled = true;
+
+            // Collect form data
+            const formData = {
+                id: document.getElementById('productId').value,
+                name: document.getElementById('productName').value.trim(),
+                category: document.getElementById('category').value,
+                price: parseFloat(document.getElementById('price').value),
+                stock: parseInt(document.getElementById('stock').value),
+                discount: parseFloat(document.getElementById('discount').value) || 0,
+                description: document.getElementById('description').value.trim(),
+                status: document.getElementById('status').value,
+                featured: document.getElementById('featured').checked,
+                freeShipping: document.getElementById('freeShipping').checked,
+                // Images handling would be more complex with actual file upload
+                // For now, keep existing images
+                images: [], // In real app, handle file uploads separately
+                updatedAt: new Date().toISOString()
+            };
+
+            try {
+                const result = await updateProductAPI(formData);
+                
+                if (result.success) {
+                    showToast('✅ Product updated successfully!');
+                    setTimeout(() => {
+                        window.location.href = 'seller-products.html';
+                    }, 2000);
+                } else {
+                    showToast('❌ Failed to update product');
+                }
+            } catch (error) {
+                showToast('❌ An error occurred. Please try again.');
+                console.error('Error:', error);
+            } finally {
+                loadingIcon.style.display = 'none';
+                submitText.textContent = 'Update Product';
+                submitBtn.disabled = false;
+            }
+        });
+
+        // =============================================
+        // 9. DELETE PRODUCT
+        // =============================================
+        const deleteBtn = document.getElementById('deleteBtn');
+        const deleteModal = document.getElementById('deleteModal');
+        const closeModal = document.getElementById('closeModal');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const confirmDeleteBtn = document.getElementById('confirmDelete');
+
+        deleteBtn.addEventListener('click', () => {
+            deleteModal.style.display = 'block';
+        });
+
+        closeModal.addEventListener('click', () => {
+            deleteModal.style.display = 'none';
+        });
+
+        cancelDelete.addEventListener('click', () => {
+            deleteModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === deleteModal) {
+                deleteModal.style.display = 'none';
+            }
+        });
+
+        confirmDeleteBtn.addEventListener('click', async function() {
+            const id = document.getElementById('productId').value;
+            
+            try {
+                confirmDeleteBtn.disabled = true;
+                confirmDeleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+                
+                await deleteProductAPI(id);
+                
+                showToast('🗑️ Product deleted successfully');
+                deleteModal.style.display = 'none';
+                
+                setTimeout(() => {
+                    window.location.href = 'seller-products.html';
+                }, 1500);
+            } catch (error) {
+                showToast('❌ Failed to delete product');
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.innerHTML = '<i class="fas fa-trash"></i> Yes, Delete';
+            }
+        });// =============================================
+        // 10. TOAST NOTIFICATION
+        // =============================================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // =============================================
+        // 11. LOAD SELLER NAME & PRODUCT
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const seller = JSON.parse(localStorage.getItem('seller') || '{"name":"Seller"}');
+            document.getElementById('sellerName').textContent = seller.name || 'Seller';
+            
+            if (productId) {
+                loadProduct();
+            }
+        });
+
+        // =============================================
+        // 12. LOGOUT
+        // =============================================
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+    </script>
+
+    <!-- ========== CSS STYLES ========== -->
+    <style>
+        /* ===== Same base styles as add-product.html ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #F3F4F6; }
+
+        /* ===== SIDEBAR ===== */
+        .seller-layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: #1E293B;
+            color: #fff;
+            padding: 20px 0;
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
+        }
+        .sidebar-brand { padding: 0 24px 30px 24px; border-bottom: 1px solid #334155; }
+        .sidebar-brand h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand h2 i { color: #818CF8; }
+        .seller-name { font-size: 14px; color: #94A3B8; margin-top: 5px; }
+        .sidebar-nav { padding: 20px 12px; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+        .sidebar-nav a:hover { background: #334155; color: #fff; }
+        .sidebar-nav a.active { background: #4F46E5; color: #fff; }
+        .sidebar-nav a i { width: 20px; text-align: center; }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px 40px;
+            width: 100%;
+            min-height: 100vh;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+        .page-header h1 { font-size: 28px; color: #1E293B; }
+        .breadcrumb { font-size: 14px; color: #6B7280; margin-top: 5px; }
+        .breadcrumb a { color: #4F46E5; text-decoration: none; }
+        .breadcrumb a:hover { text-decoration: underline; }
+
+        /* ===== FORM ===== */
+        .product-form-section {
+            background: #fff;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            max-width: 850px;
+            margin: 0 auto;}
+        .form-group { margin-bottom: 22px; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #1E293B;
+            font-size: 14px;
+        }
+        .required { color: #EF4444; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: 0.3s;
+            background: #FAFAFA;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4F46E5;
+            background: #fff;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* ===== CURRENT IMAGES ===== */
+        .current-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .current-image-item {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #E5E7EB;
+        }
+        .current-image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .remove-current-image {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #EF4444;
+            border: none;
+            color: #fff;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+        .remove-current-image:hover { background: #DC2626; transform: scale(1.1); }
+
+        /* ===== IMAGE UPLOAD ===== */
+        .image-upload-area {
+            border: 2px dashed #D1D5DB;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #F9FAFB;
+        }
+        .image-upload-area:hover {
+            border-color: #4F46E5;
+            background: #EEF2FF;
+        }
+        .image-upload-area i { font-size: 48px; color: #9CA3AF; margin-bottom: 10px; }
+        .image-upload-area p { color: #6B7280; font-size: 14px; }
+        .image-upload-area input[type="file"] { display: none; }
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .preview-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #E5E7EB;
+        }
+        .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+        .remove-image {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #EF4444;
+            border: none;
+            color: #fff;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .remove-image:hover { background: #DC2626; }
+
+        /* ===== OPTIONS ===== */
+        .options-group {
+            display: flex;
+            gap: 25px;
+            padding-top: 6px;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #4F46E5;
+        }/* ===== COMMISSION INFO ===== */
+        .commission-info {
+            background: #F0FDF4;
+            border: 1px solid #86EFAC;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 20px 0;
+        }
+        .info-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .info-card i { font-size: 28px; color: #16A34A; }
+        .info-card h4 { color: #166534; font-size: 15px; }
+        .info-card p { color: #15803D; font-size: 14px; margin-top: 2px; }
+
+        /* ===== BUTTONS ===== */
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 25px;
+            border-top: 1px solid #E5E7EB;
+            padding-top: 25px;
+        }
+        .action-right {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-primary {
+            background: #4F46E5;
+            color: #fff;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-primary:hover { background: #4338CA; transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary {
+            background: #F3F4F6;
+            color: #4B5563;
+            padding: 14px 32px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-secondary:hover { background: #E5E7EB; }
+        .btn-danger {
+            background: #EF4444;
+            color: #fff;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-danger:hover { background: #DC2626; transform: translateY(-1px); }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 9998;
+            animation: fadeIn 0.3s;
+        }
+        .modal-content {
+            background: #fff;
+            max-width: 450px;
+            margin: 15% auto;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        .modal-header h3 { font-size: 20px; display: flex; align-items: center; gap: 10px; }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #6B7280;
+            transition: 0.3s;
+        }
+        .modal-close:hover { color: #EF4444; }
+        .modal-body { padding: 24px; }
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #E5E7EB;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            visibility: hidden;
+            min-width: 300px;background: #1E293B;
+            color: #fff;
+            text-align: center;
+            padding: 16px 24px;
+            border-radius: 12px;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 9999;
+            font-size: 15px;
+        }
+        .toast.show {
+            visibility: visible;
+            animation: slideIn 0.5s

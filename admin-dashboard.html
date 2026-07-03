@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - MarketLink</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { background: #0f172a; color: #e2e8f0; min-height: 100vh; display: flex; }
+        /* Sidebar */
+        .sidebar { width: 240px; background: #1e293b; padding: 24px 0; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+        .sidebar-logo { padding: 0 24px 24px; border-bottom: 1px solid #334155; }
+        .sidebar-logo h2 { font-size: 20px; color: #38bdf8; }
+        .sidebar-logo p { font-size: 12px; color: #64748b; margin-top: 2px; }
+        .sidebar-menu { padding: 16px 0; }
+        .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 24px; cursor: pointer; color: #94a3b8; font-size: 14px; font-weight: 500; transition: 0.2s; border: none; background: none; width: 100%; text-align: left; }
+        .menu-item:hover { background: #334155; color: #e2e8f0; }
+        .menu-item.active { background: #0ea5e9; color: white; }
+        .menu-item .icon { font-size: 18px; width: 20px; text-align: center; }
+        .badge { background: #ef4444; color: white; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 20px; margin-left: auto; }
+        /* Main */
+        .main { margin-left: 240px; flex: 1; padding: 30px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .topbar h1 { font-size: 24px; font-weight: 700; }
+        .topbar-right { display: flex; align-items: center; gap: 16px; }
+        .admin-name { font-size: 14px; color: #94a3b8; }
+        .logout-btn { padding: 8px 16px; background: #ef4444; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+        /* Stats cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: #1e293b; border-radius: 14px; padding: 20px; border-left: 4px solid #0ea5e9; }
+        .stat-card.green { border-color: #22c55e; }
+        .stat-card.yellow { border-color: #eab308; }
+        .stat-card.red { border-color: #ef4444; }
+        .stat-card.purple { border-color: #a855f7; }
+        .stat-label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .stat-value { font-size: 32px; font-weight: 700; color: #f1f5f9; }
+        .stat-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+        /* Section */
+        .section { display: none; }
+        .section.active { display: block; }
+        /* Card panel */
+        .panel { background: #1e293b; border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+        .panel h2 { font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #f1f5f9; display: flex; align-items: center; gap: 10px; }
+        /* Table */
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { text-align: left; padding: 10px 14px; color: #64748b; font-weight: 600; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #334155; }
+        td { padding: 12px 14px; border-bottom: 1px solid #1e293b; color: #cbd5e1; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #0f172a; }
+        /* Status badges */
+        .status { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status.pending { background: #854d0e; color: #fef08a; }
+        .status.approved { background: #166534; color: #bbf7d0; }
+        .status.rejected { background: #7f1d1d; color: #fecaca; }
+        .status.suspended { background: #4c0519; color: #fda4af; }
+        .status.none { background: #1e3a5f; color: #93c5fd; }
+        /* Buttons */
+        .btn { padding: 6px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s; }
+        .btn-approve { background: #166534; color: #bbf7d0; }
+        .btn-approve:hover { background: #22c55e; color: white; }
+        .btn-reject { background: #7f1d1d; color: #fecaca; }
+        .btn-reject:hover { background: #ef4444; color: white; }
+        .btn-suspend { background: #713f12; color: #fef08a; }
+        .btn-suspend:hover { background: #eab308; color: #1a1a1a; }
+        .btn-delete { background: #450a0a; color: #fca5a5; }
+        .btn-delete:hover { background: #dc2626; color: white; }
+        .btn-view { background: #0c4a6e; color: #7dd3fc; }
+        .btn-view:hover { background: #0284c7; color: white; }
+        .btn-status { background: #1e3a5f; color: #93c5fd; }
+        .btn-status:hover { background: #0ea5e9; color: white; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        /* Toast */
+        .toast { position: fixed; bottom: 30px; right: 30px; padding: 14px 24px; border-radius: 10px; font-weight: 600; opacity: 0; transition: 0.3s; z-index: 9999; font-size: 14px; }
+        .toast.show { opacity: 1; }
+        .toast.success { background: #166534; color: #bbf7d0; }
+        .toast.error { background: #7f1d1d; color: #fecaca; }
+        /* Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 500; display: none; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal { background: #1e293b; border-radius: 14px; padding: 28px; width: 440px; max-width: 90%; }
+        .modal h3 { font-size: 18px; margin-bottom: 16px; }
+        .modal textarea { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #e2e8f0; font-size: 14px; resize: vertical; min-height: 80px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; }
+        @media (max-width: 768px) { .sidebar { width: 200px; } .main { margin-left: 200px; padding: 16px; } }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <h2>MarketLink</h2>
+        <p>Admin Panel</p>
+    </div>
+    <div class="sidebar-menu">
+        <button class="menu-item active" onclick="showSection('overview', this)"><span class="icon">📊</span> Overview</button>
+        <button class="menu-item" onclick="showSection('pending', this)" id="pendingBtn"><span class="icon">⏳</span> Pending Sellers <span class="badge" id="pendingBadge">0</span></button>
+        <button class="menu-item" onclick="showSection('sellers', this)"><span class="icon">👨‍💼</span> All Sellers</button>
+        <button class="menu-item" onclick="showSection('users', this)"><span class="icon">👥</span> All Users</button>
+        <button class="menu-item" onclick="showSection('products', this)"><span class="icon">📦</span> Products</button>
+        <button class="menu-item" onclick="showSection('orders', this)"><span class="icon">🛒</span> Orders</button>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+    <div class="topbar">
+        <h1 id="pageTitle">Overview</h1>
+        <div class="topbar-right">
+            <span class="admin-name" id="adminName">Admin</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="section active" id="section-overview">
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value" id="s-users">—</div><div class="stat-sub">Buyers & Sellers</div></div>
+            <div class="stat-card green"><div class="stat-label">Total Sellers</div><div class="stat-value" id="s-sellers">—</div><div class="stat-sub">Registered sellers</div></div>
+            <div class="stat-card yellow"><div class="stat-label">Pending Approval</div><div class="stat-value" id="s-pending">—</div><div class="stat-sub">Awaiting review</div></div>
+            <div class="stat-card purple"><div class="stat-label">Total Products</div><div class="stat-value" id="s-products">—</div></div>
+            <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value" id="s-orders">—</div></div>
+            <div class="stat-card green"><div class="stat-label">Revenue</div><div class="stat-value" id="s-revenue">—</div><div class="stat-sub">All-time</div></div>
+        </div>
+        <div class="panel">
+            <h2>🕐 Recent Orders</h2>
+            <table><thead><tr><th>Order ID</th><th>Buyer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="recentOrdersTable"><tr><td colspan="5" style="text-align:center;color:#64748b;">Loading...</td></tr></tbody></table>
+        </div>
+    </div>
+    <!-- PENDING SELLERS -->
+    <div class="section" id="section-pending">
+        <div class="panel">
+            <h2>⏳ Pending Seller Applications</h2>
+            <table><thead><tr><th>Name</th><th>Email</th><th>Registered</th><th>Actions</th></tr></thead>
+            <tbody id="pendingTable"><tr><td colspan="4" style="text-align:center;color:#64748b;">Loading...</td></tr></tbody></table>
+        </div>
+    </div>
+
+    <!-- ALL SELLERS -->
+    <div class="section" id="section-sellers">
+        <div class="panel">
+            <h2>👨‍💼 All Sellers</h2>
+            <table><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Products</th><th>Orders</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="sellersTable"><tr><td colspan="7" style="text-align:center;color:#64748b;">Loading...</td></tr></tbody></table>
+        </div>
+    </div>
+
+    <!-- ALL USERS -->
+    <div class="section" id="section-users">
+        <div class="panel">
+            <h2>👥 All Users</h2>
+            <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead>
+            <tbody id="usersTable"><tr><td colspan="5" style="text-align:center;color:#64748b;">Loading...</td></tr></tbody></table>
+        </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="section" id="section-products">
+        <div class="panel">
+            <h2>📦 All Products</h2>
+            <table><thead><tr><th>Product</th><th>Seller</th><th>Price</th><th>Category</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="productsTable"><tr><td colspan="6" style="text-align:center;color:#64748b;">Loading...</td></tr></tbody></table>
+        </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="section" id="section-orders">
+        <div class="panel">
+            <h2>🛒 All Orders</h2>
+            <table><thead><tr><th>Order ID</th><th>Buyer</th><th>Items</th><th>Total</th><th>Status</th><th>Payout</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="ordersTable"><tr><td colspan="8" style="text-align:center;color:#64748b;">Loading...</td></tr></tbody>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="rejectModal">
+    <div class="modal">
+        <h3>❌ Reject Seller</h3>
+        <p style="color:#94a3b8;font-size:14px;margin-bottom:12px;">Provide a reason (optional):</p>
+        <textarea id="rejectReason" placeholder="e.g. Incomplete information, suspicious activity..."></textarea>
+        <div class="modal-actions">
+            <button class="btn btn-view" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-reject" onclick="confirmReject()">Confirm Reject</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+    const API = 'https://marketlink-backend-production.up.railway.app/api/admin';
+    let rejectTargetId = null;
+
+    function getToken() { return localStorage.getItem('token'); }
+    function getUser() { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } }
+    function headers() { return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() }; }
+
+    function showToast(msg, type) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast ' + (type || 'success') + ' show';
+        clearTimeout(t._t);
+        t._t = setTimeout(() => t.className = 'toast', 3000);
+    }
+
+    function fmtDate(d) { return new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }); }
+    function fmtMoney(n) { return '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    // Guard: admin only
+    (function() {
+        const user = getUser();
+        if (!user || user.role !== 'admin') {
+            alert('Admin access required.');
+            window.location.href = 'login.html';
+            return;
+        }
+        document.getElementById('adminName').textContent = user.name || 'Admin';
+    })();
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+
+    function showSection(name, el) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+        document.getElementById('section-' + name).classList.add('active');
+        document.getElementById('pageTitle').textContent = {
+            overview: 'Overview', pending: 'Pending Sellers', sellers: 'All Sellers',
+            users: 'All Users', products: 'Products', orders: 'Orders'
+        }[name];
+        if (el) el.classList.add('active');
+        loadSection(name);
+    }
+
+    async function loadSection(name) {
+        if (name === 'overview') loadStats();
+        else if (name === 'pending') loadPending();
+        else if (name === 'sellers') loadSellers();
+        else if (name === 'users') loadUsers();
+        else if (name === 'products') loadProducts();
+        else if (name === 'orders') loadOrders();
+    }
+</script>
+<script>
+    async function loadStats() {
+        try {
+            const res = await fetch(API + '/stats', { headers: headers() });
+            const d = await res.json();
+            document.getElementById('s-users').textContent = d.totalUsers;
+            document.getElementById('s-sellers').textContent = d.totalSellers;
+            document.getElementById('s-pending').textContent = d.pendingSellers;
+            document.getElementById('s-products').textContent = d.totalProducts;
+            document.getElementById('s-orders').textContent = d.totalOrders;
+            document.getElementById('s-revenue').textContent = fmtMoney(d.revenue);
+            document.getElementById('pendingBadge').textContent = d.pendingSellers;
+
+            const tbody = document.getElementById('recentOrdersTable');
+            if (!d.recentOrders || d.recentOrders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">No orders yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = d.recentOrders.map(o =>
+                '<tr><td style="font-size:12px;color:#64748b;">' + o._id.toString().slice(-8) + '</td>' +
+                '<td>' + (o.userId?.name || 'Unknown') + '</td>' +
+                '<td>' + fmtMoney(o.total) + '</td>' +
+                '<td><span class="status ' + o.status + '">' + o.status + '</span></td>' +
+                '<td>' + fmtDate(o.createdAt) + '</td></tr>'
+            ).join('');
+        } catch (err) {
+            document.getElementById('s-users').textContent = '—';
+            document.getElementById('s-sellers').textContent = '—';
+            document.getElementById('s-pending').textContent = '—';
+            document.getElementById('s-products').textContent = '—';
+            document.getElementById('s-orders').textContent = '—';
+            document.getElementById('s-revenue').textContent = '—';
+            document.getElementById('recentOrdersTable').innerHTML =
+                '<tr><td colspan="5" style="text-align:center;color:#ef4444;">❌ Cannot reach server. Make sure the backend is deployed on Railway.</td></tr>';
+        }
+    }
+
+    async function loadPending() {
+        const tbody = document.getElementById('pendingTable');
+        try {
+            const res = await fetch(API + '/sellers/pending', { headers: headers() });
+            const sellers = await res.json();
+            if (sellers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#64748b;">No pending sellers 🎉</td></tr>';
+                return;
+            }
+            tbody.innerHTML = sellers.map(s =>
+                '<tr><td><strong>' + s.name + '</strong></td><td>' + s.email + '</td>' +
+                '<td>' + fmtDate(s.createdAt) + '</td>' +
+                '<td><div class="actions">' +
+                '<button class="btn btn-approve" onclick="approveSeller(\'' + s._id + '\')">✅ Approve</button>' +
+                '<button class="btn btn-reject" onclick="openRejectModal(\'' + s._id + '\')">❌ Reject</button>' +
+                '</div></td></tr>'
+            ).join('');
+        } catch (err) { tbody.innerHTML = '<tr><td colspan="4" style="color:#ef4444;">Error: ' + err.message + '</td></tr>'; }
+    }
+
+    async function loadSellers() {
+        const tbody = document.getElementById('sellersTable');
+        try {
+            const res = await fetch(API + '/sellers', { headers: headers() });
+            const sellers = await res.json();
+            if (sellers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;">No sellers yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = sellers.map(s =>
+                '<tr><td><strong>' + s.name + '</strong>' + (s.isSuspended ? ' <span style="color:#ef4444;font-size:11px;">[SUSPENDED]</span>' : '') + '</td>' +
+                '<td>' + s.email + '</td>' +
+                '<td><span class="status ' + (s.isSuspended ? 'suspended' : s.sellerStatus) + '">' + (s.isSuspended ? 'suspended' : s.sellerStatus) + '</span></td>' +
+                '<td>' + (s.productCount || 0) + '</td><td>' + (s.orderCount || 0) + '</td>' +
+                '<td>' + fmtDate(s.createdAt) + '</td>' +
+                '<td><div class="actions">' +
+                (s.sellerStatus === 'pending' ? '<button class="btn btn-approve" onclick="approveSeller(\'' + s._id + '\')">✅ Approve</button>' : '') +
+                (s.sellerStatus !== 'rejected' ? '<button class="btn btn-reject" onclick="openRejectModal(\'' + s._id + '\')">❌ Reject</button>' : '') +
+                '<button class="btn btn-suspend" onclick="suspendSeller(\'' + s._id + '\')">' + (s.isSuspended ? '🔓 Unsuspend' : '🔒 Suspend') + '</button>' +
+                '<button class="btn btn-delete" onclick="deleteSeller(\'' + s._id + '\')">🗑️</button>' +
+                '</div></td></tr>'
+            ).join('');
+        } catch (err) { tbody.innerHTML = '<tr><td colspan="7" style="color:#ef4444;">Error: ' + err.message + '</td></tr>'; }
+    }
+</script>
+<script>
+    async function loadUsers() {
+        const tbody = document.getElementById('usersTable');
+        try {
+            const res = await fetch(API + '/users', { headers: headers() });
+            const users = await res.json();
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">No users yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = users.map(u =>
+                '<tr><td>' + u.name + '</td><td>' + u.email + '</td>' +
+                '<td><span class="status ' + (u.role === 'seller' ? 'approved' : 'none') + '">' + u.role + '</span></td>' +
+                '<td>' + (u.role === 'seller' ? '<span class="status ' + u.sellerStatus + '">' + u.sellerStatus + '</span>' : '—') + '</td>' +
+                '<td>' + fmtDate(u.createdAt) + '</td></tr>'
+            ).join('');
+        } catch (err) { tbody.innerHTML = '<tr><td colspan="5" style="color:#ef4444;">Error: ' + err.message + '</td></tr>'; }
+    }
+
+    async function loadProducts() {
+        const tbody = document.getElementById('productsTable');
+        try {
+            const res = await fetch(API + '/products', { headers: headers() });
+            const products = await res.json();
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">No products yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = products.map(p =>
+                '<tr><td><strong>' + p.name + '</strong></td>' +
+                '<td>' + (p.sellerId?.name || 'Unknown') + '<br><span style="font-size:11px;color:#64748b;">' + (p.sellerId?.email || '') + '</span></td>' +
+                '<td>' + fmtMoney(p.price) + '</td>' +
+                '<td>' + (p.category || '—') + '</td>' +
+                '<td><span style="color:' + (p.inStock ? '#22c55e' : '#ef4444') + '">' + (p.inStock ? '● In Stock' : '● Out') + '</span></td>' +
+                '<td><button class="btn btn-delete" onclick="deleteProduct(\'' + p._id + '\')">🗑️ Remove</button></td></tr>'
+            ).join('');
+        } catch (err) { tbody.innerHTML = '<tr><td colspan="6" style="color:#ef4444;">Error: ' + err.message + '</td></tr>'; }
+    }
+
+    async function loadOrders() {
+        const tbody = document.getElementById('ordersTable');
+        const statuses = ['pending', 'shipped', 'delivered', 'cancelled'];
+        try {
+            const res = await fetch(API + '/orders', { headers: headers() });
+            const orders = await res.json();
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;">No orders yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = orders.map(o =>
+                '<tr><td style="font-size:12px;color:#64748b;">' + o._id.toString().slice(-8) + '</td>' +
+                '<td>' + (o.userId?.name || 'Unknown') + '</td>' +
+                '<td>' + (o.items?.length || 0) + ' item(s)</td>' +
+                '<td>' + fmtMoney(o.total) + '</td>' +
+                '<td><span class="status ' + o.status + '">' + o.status + '</span></td>' +
+                '<td><span style="font-size:12px;padding:3px 8px;border-radius:20px;background:' + (o.payoutStatus === 'paid' ? '#166534' : o.payoutStatus === 'failed' ? '#7f1d1d' : '#1e3a5f') + ';color:' + (o.payoutStatus === 'paid' ? '#bbf7d0' : o.payoutStatus === 'failed' ? '#fecaca' : '#93c5fd') + ';">' + (o.payoutStatus || 'pending') + '</span></td>' +
+                '<td>' + fmtDate(o.createdAt) + '</td>' +
+                '<td><select class="btn btn-status" onchange="updateOrderStatus(\'' + o._id + '\', this.value)" style="cursor:pointer;">' +
+                statuses.map(s => '<option value="' + s + '"' + (o.status === s ? ' selected' : '') + '>' + s + '</option>').join('') +
+                '</select></td></tr>'
+            ).join('');
+        } catch (err) { tbody.innerHTML = '<tr><td colspan="8" style="color:#ef4444;">❌ ' + err.message + '</td></tr>'; }
+    }
+</script>
+<script>
+    async function approveSeller(id) {
+        try {
+            const res = await fetch(API + '/sellers/' + id + '/approve', { method: 'PATCH', headers: headers() });
+            const d = await res.json();
+            if (!res.ok) throw new Error(d.message);
+            showToast('✅ Seller approved!', 'success');
+            loadPending(); loadSellers(); loadStats();
+        } catch (err) { showToast('❌ ' + err.message, 'error'); }
+    }
+
+    function openRejectModal(id) {
+        rejectTargetId = id;
+        document.getElementById('rejectReason').value = '';
+        document.getElementById('rejectModal').classList.add('open');
+    }
+    function closeModal() {
+        document.getElementById('rejectModal').classList.remove('open');
+        rejectTargetId = null;
+    }
+    async function confirmReject() {
+        if (!rejectTargetId) return;
+        const reason = document.getElementById('rejectReason').value.trim();
+        try {
+            const res = await fetch(API + '/sellers/' + rejectTargetId + '/reject', {
+                method: 'PATCH', headers: headers(),
+                body: JSON.stringify({ reason })
+            });
+            const d = await res.json();
+            if (!res.ok) throw new Error(d.message);
+            showToast('Seller rejected', 'success');
+            closeModal();
+            loadPending(); loadSellers(); loadStats();
+        } catch (err) { showToast('❌ ' + err.message, 'error'); }
+    }
+
+    async function suspendSeller(id) {
+        if (!confirm('Toggle suspend status for this seller?')) return;
+        try {
+            const res = await fetch(API + '/sellers/' + id + '/suspend', { method: 'PATCH', headers: headers() });
+            const d = await res.json();
+            if (!res.ok) throw new Error(d.message);
+            showToast(d.message, 'success');
+            loadSellers();
+        } catch (err) { showToast('❌ ' + err.message, 'error'); }
+    }
+
+    async function deleteSeller(id) {
+        if (!confirm('Delete this seller and ALL their products permanently?')) return;
+        try {
+            const res = await fetch(API + '/sellers/' + id, { method: 'DELETE', headers: headers() });
+            const d = await res.json();
+            if (!res.ok) throw new Error(d.message);
+            showToast('🗑️ Seller removed', 'success');
+            loadSellers(); loadStats();
+        } catch (err) { showToast('❌ ' + err.message, 'error'); }
+    }
+
+    async function deleteProduct(id) {
+        if (!confirm('Remove this product?')) return;
+        try {
+            const res = await fetch(API + '/products/' + id, { method: 'DELETE', headers: headers() });
+            const d = await res.json();
+            if (!res.ok) throw new Error(d.message);
+            showToast('🗑️ Product removed', 'success');
+            loadProducts(); loadStats();
+        } catch (err) { showToast('❌ ' + err.message, 'error'); }
+    }
+
+    async function updateOrderStatus(id, status) {
+        try {
+            const res = await fetch(API + '/orders/' + id + '/status', {
+                method: 'PATCH', headers: headers(),
+                body: JSON.stringify({ status })
+            });
+            const d = await res.json();
+            if (!res.ok) throw new Error(d.message);
+            showToast('Order updated to ' + status, 'success');
+        } catch (err) { showToast('❌ ' + err.message, 'error'); }
+    }
+
+    // Init
+    loadStats();
+</script>
+</body>
+</html>

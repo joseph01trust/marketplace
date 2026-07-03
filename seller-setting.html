@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Settings - MyStore</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+<body class="bg-gray-100">
+
+<div class="flex h-screen">
+
+  <!-- Sidebar (same as dashboard) -->
+  <div class="w-64 bg-white border-r p-5">
+    <div class="flex items-center gap-3 mb-10">
+      <div class="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center text-white font-bold">S</div>
+      <h1 class="text-2xl font-bold">SellerHub</h1>
+    </div>
+    <nav class="space-y-2">
+      <a href="seller-dashboard.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-green-50 rounded-xl">
+        <i class="fas fa-home"></i> Dashboard
+      </a>
+      <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-green-50 rounded-xl">
+        <i class="fas fa-box"></i> My Products
+      </a>
+      <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-green-50 rounded-xl">
+        <i class="fas fa-shopping-cart"></i> Orders
+      </a>
+      <a href="payout.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-green-50 rounded-xl">
+        <i class="fas fa-money-bill-wave"></i> Payouts
+      </a>
+      <a href="#" class="flex items-center gap-3 px-4 py-3 bg-green-50 text-green-700 rounded-xl font-medium">
+        <i class="fas fa-cog"></i> Settings
+      </a>
+    </nav>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 overflow-auto">
+    <div class="bg-white border-b px-8 py-5 flex justify-between items-center">
+      <h1 class="text-3xl font-semibold">Seller Settings</h1>
+      <button onclick="saveSettings()" 
+              class="bg-green-600 text-white px-8 py-3 rounded-2xl hover:bg-green-700 font-medium flex items-center gap-2">
+        <i class="fas fa-save"></i> Save Changes
+      </button>
+    </div>
+
+    <div class="p-8 max-w-3xl">
+      <!-- Profile Information -->
+      <div class="bg-white rounded-3xl shadow-sm p-8 mb-8">
+        <h2 class="text-xl font-semibold mb-6 flex items-center gap-3">
+          <i class="fas fa-user"></i> Profile Information
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium mb-2">Store Name</label>
+            <input id="storeName" type="text" value="TechGadgets Store" 
+                   class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Business Email</label>
+            <input id="businessEmail" type="email" value="seller@techgadgets.com" 
+                   class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Phone Number</label>
+            <input id="phone" type="tel" value="+234 801 234 5678" 
+                   class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Business Address</label>
+            <input id="address" type="text" value="Lagos, Nigeria" 
+                   class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Bank Information (Very Important for Payouts) -->
+      <div class="bg-white rounded-3xl shadow-sm p-8 mb-8">
+        <h2 class="text-xl font-semibold mb-6 flex items-center gap-3"><i class="fas fa-bank"></i> Bank Information
+        </h2>
+        <p class="text-sm text-gray-500 mb-6">This information will be used for fast payouts to your local bank account.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium mb-2">Bank Name</label>
+            <select id="bankName" class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500">
+              <option value="">Select Bank</option>
+              <option value="GTBank" selected>GTBank</option>
+              <option value="Zenith Bank">Zenith Bank</option>
+              <option value="Access Bank">Access Bank</option>
+              <option value="UBA">UBA</option>
+              <option value="First Bank">First Bank</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Account Number</label>
+            <input id="accountNumber" type="text" value="0123456789" maxlength="10"
+                   class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-2">Account Name</label>
+            <input id="accountName" type="text" value="John Doe" 
+                   class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Preferences -->
+      <div class="bg-white rounded-3xl shadow-sm p-8">
+        <h2 class="text-xl font-semibold mb-6">Preferences</h2>
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-medium">Enable Product Reviews</p>
+              <p class="text-sm text-gray-500">Allow customers to rate and review your products</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" checked class="sr-only peer">
+              <div class="w-12 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:bg-green-600"></div>
+              <div class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition peer-checked:translate-x-6"></div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function saveSettings() {
+  // Simple demo feedback
+  const btn = document.querySelector('button');
+  const originalText = btn.innerHTML;
+  
+  btn.innerHTML = '✅ Saving...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    alert('✅ Settings saved successfully!\n\nBank information updated for smooth payouts.');
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  }, 1200);
+}
+</script>
+
+</body>
+</html>
