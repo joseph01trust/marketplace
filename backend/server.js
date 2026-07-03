@@ -1,9 +1,11 @@
 require('dotenv').config();
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+
+// Initialize SQLite database (creates tables if they don't exist)
+require('./db');
 
 const app = express();
 
@@ -11,13 +13,12 @@ const app = express();
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(cors({
     origin: function(origin, callback) {
-        // Allow requests with no origin (file://, Postman, mobile apps)
         callback(null, true);
     },
     credentials: true
 }));
 app.use(express.json());
-app.use(morgan('dev')); // logs requests to console
+app.use(morgan('dev'));
 
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
@@ -28,10 +29,10 @@ app.use('/api/payouts', require('./routes/payoutRoutes'));
 
 // Home route
 app.get('/', (req, res) => {
-    res.json({ message: 'Marketplace Backend is Running!' });
+    res.json({ message: 'Marketplace Backend is Running! (SQLite)' });
 });
 
-// 404 handler for unknown routes
+// 404 handler
 app.use((req, res) => {
     res.status(404).json({ message: 'Route not found' });
 });
@@ -43,16 +44,6 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5500;
-
-// Connect to MongoDB first, then start the server
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => {
-        console.log('✅ MongoDB Connected Successfully');
-        app.listen(PORT, () => {
-            console.log('🚀 Server running on port ' + PORT);
-        });
-    })
-    .catch(err => {
-        console.error('❌ MongoDB Connection Error:', err.message);
-        process.exit(1);
-    });
+app.listen(PORT, () => {
+    console.log('🚀 Server running on port ' + PORT);
+});

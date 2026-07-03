@@ -1,0 +1,5 @@
+[deploy]
+startCommand = "node backend/server.js"
+healthcheckPath = "/"
+healthcheckTimeout = 100
+restartPolicyType = "on_failure"

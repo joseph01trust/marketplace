@@ -2,31 +2,27 @@
 // node createAdmin.js
 
 require('dotenv').config();
-const mongoose = require('mongoose');
+require('./db');
 const User = require('./models/User');
 
 async function createAdmin() {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log('Connected to MongoDB');
-
-    const existing = await User.findOne({ email: 'admin@marketlink.com' });
+    const existing = await User.findOneAsync({ email: 'admin@marketlink.com' });
     if (existing) {
-        console.log('Admin already exists:', existing.email);
+        console.log('✅ Admin already exists:', existing.email);
         process.exit(0);
     }
 
-    const admin = new User({
+    await User.create({
         name: 'Admin',
         email: 'admin@marketlink.com',
-        password: 'admin123456',   // change this after first login
+        password: 'admin123456',
         role: 'admin',
         sellerStatus: 'none'
     });
-    await admin.save();
+
     console.log('✅ Admin created!');
     console.log('   Email:    admin@marketlink.com');
     console.log('   Password: admin123456');
-    console.log('   Change your password after logging in.');
     process.exit(0);
 }
 
